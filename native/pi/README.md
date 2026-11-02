@@ -32,6 +32,18 @@ pi mcp login linear
 
 GitHub uses the active `gh` login as a credential broker. Water Seven retains `gh` for that purpose and as a manual fallback, but agent GitHub API work should normally use the MCP server. Run `pi mcp list` after authentication to verify connections without putting credentials in declarative configuration.
 
+### SonarQube token on macOS
+
+SonarQube uses a user token stored in the login Keychain, not Pi's OAuth state or an environment variable. The Nix configuration contains only a command that retrieves it at runtime.
+
+Create a token at [SonarCloud → Security](https://sonarcloud.io/account/security). In **Keychain Access**, select the **login** keychain and choose **File → New Password Item**:
+
+- **Keychain Item Name:** `water-seven.sonarqube`
+- **Account Name:** your SonarCloud username
+- **Password:** the user token
+
+After activating the Nix configuration, run `/reload` in Pi. macOS may ask permission for `/usr/bin/security` to access the item. Replace the item's password when rotating the token; no Nix rebuild is needed for token changes. Never put the token in the repository or Nix store.
+
 ## Development
 
 The nested TypeScript project exists only for extension development and validation. Run `devenv allow` once in this directory to enable automatic activation through the global Bash hook, then use its tasks:

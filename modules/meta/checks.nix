@@ -462,6 +462,7 @@
             ${lib.optionalString (piMcp != null) ''
               jq -e '.mcpServers | type == "object" and length > 0' ${piMcp} >/dev/null
               jq -e '[.mcpServers[].exposure] | all(. == "codemode")' ${piMcp} >/dev/null
+              jq -e --arg authorization "!printf 'Bearer '; /usr/bin/security find-generic-password -s water-seven.sonarqube -w" '.mcpServers.sonarqube? | if . == null then true else .headers.Authorization == $authorization and (has("oauth") | not) end' ${piMcp} >/dev/null
             ''}
             grep -F 'from "effect"' ${piExtensions}/ask-user-question.ts
             grep -F 'pi.registerProvider(createCodexProvider("work", providerOptions))' ${piExtensions}/codex-accounts.ts

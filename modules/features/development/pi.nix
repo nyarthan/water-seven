@@ -118,8 +118,8 @@ in
       };
       sonarqube = {
         url = "https://api.sonarcloud.io/mcp";
-        oauth.clientRegistration = "cimd";
-        description = "Inspect and manage SonarQube Cloud resources through OAuth";
+        headers.Authorization = "!printf 'Bearer '; /usr/bin/security find-generic-password -s water-seven.sonarqube -w";
+        description = "Inspect and manage SonarQube Cloud resources";
         exposure = "codemode";
       };
     };
