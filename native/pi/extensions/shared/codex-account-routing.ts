@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
-import type { Model } from "@earendil-works/pi-ai";
+import type { Model, OpenAICodexResponsesOptions } from "@earendil-works/pi-ai";
 
 export const PERSONAL_CODEX_PROVIDER = "openai-codex";
 export const WORK_CODEX_PROVIDER = "openai-codex-work";
@@ -72,6 +72,13 @@ export function withCurrentCodexModels(
     ...bundledModels,
     ...(bundledModels.some((model) => model.id === GPT_6_1_TERRA.id) ? [] : [GPT_6_1_TERRA]),
   ];
+}
+
+export function withCodexFastMode(
+  options: OpenAICodexResponsesOptions | undefined,
+  enabled: boolean,
+): OpenAICodexResponsesOptions | undefined {
+  return enabled ? { ...options, serviceTier: "priority" } : options;
 }
 
 export function codexProviderForAccount(account: CodexAccount): string {

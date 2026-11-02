@@ -9,6 +9,7 @@ import {
   DEFAULT_CODEX_MODEL,
   PERSONAL_CODEX_PROVIDER,
   SELECTED_CODEX_MODEL_IDS,
+  withCodexFastMode,
   withCurrentCodexModels,
   WORK_CODEX_PROVIDER,
 } from "./shared/codex-account-routing.ts";
@@ -27,6 +28,17 @@ test("similarly named and unrelated directories use the personal account", () =>
 
 test("account switching defaults to the balanced current model", () => {
   assert.equal(DEFAULT_CODEX_MODEL, "gpt-6.1-sol");
+});
+
+test("fast mode requests priority processing without changing standard requests", () => {
+  const options = { serviceTier: "flex", sessionId: "session-1" };
+
+  assert.equal(withCodexFastMode(options, false), options);
+  assert.deepEqual(withCodexFastMode(options, true), {
+    serviceTier: "priority",
+    sessionId: "session-1",
+  });
+  assert.deepEqual(withCodexFastMode(undefined, true), { serviceTier: "priority" });
 });
 
 test("Codex providers expose the selected current models", () => {

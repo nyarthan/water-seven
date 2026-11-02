@@ -464,7 +464,7 @@
               jq -e '[.mcpServers[].exposure] | all(. == "codemode")' ${piMcp} >/dev/null
             ''}
             grep -F 'from "effect"' ${piExtensions}/ask-user-question.ts
-            grep -F 'pi.registerProvider(createCodexProvider("work"))' ${piExtensions}/codex-accounts.ts
+            grep -F 'pi.registerProvider(createCodexProvider("work", providerOptions))' ${piExtensions}/codex-accounts.ts
             test -f ${piNodeModules}/effect/package.json
             test "$(jq -r .version ${piNodeModules}/@ff-labs/pi-fff/package.json)" = 0.11.0
             test -f ${piNodeModules}/@ff-labs/pi-fff/src/index.ts
@@ -490,6 +490,7 @@
             ln -s ${openCodeAgentPolicy} "$XDG_CONFIG_HOME/opencode/AGENTS.md"
             cmp "$HOME/.pi/agent/AGENTS.md" "$XDG_CONFIG_HOME/opencode/AGENTS.md"
             cp ${piSettings} "$HOME/.pi/agent/settings.json"
+            PI_OFFLINE=1 pi --help | grep -F -- '--codex-fast'
             PI_OFFLINE=1 pi --help | grep -F -- '--fff-mode'
             printf '%s\n' '{"type":"get_state"}' \
               | PI_OFFLINE=1 pi --mode rpc --no-session \
