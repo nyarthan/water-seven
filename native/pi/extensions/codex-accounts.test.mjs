@@ -1,11 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { openaiCodexProvider } from "@earendil-works/pi-ai/providers/openai-codex";
 
 import {
   codexAccountForCwd,
   codexAccountForProvider,
   codexProviderForAccount,
+  DEFAULT_CODEX_MODEL,
   PERSONAL_CODEX_PROVIDER,
+  SELECTED_CODEX_MODEL_IDS,
+  withCurrentCodexModels,
   WORK_CODEX_PROVIDER,
 } from "./shared/codex-account-routing.ts";
 
@@ -19,6 +23,19 @@ test("bettermarks and its descendants use the work account", () => {
 test("similarly named and unrelated directories use the personal account", () => {
   assert.equal(codexAccountForCwd(`${home}/Projects/bettermarks-old`, home), "personal");
   assert.equal(codexAccountForCwd(`${home}/Projects/water-seven`, home), "personal");
+});
+
+test("account switching defaults to the balanced current model", () => {
+  assert.equal(DEFAULT_CODEX_MODEL, "gpt-6.1-sol");
+});
+
+test("Codex providers expose the selected current models", () => {
+  const models = withCurrentCodexModels(openaiCodexProvider().getModels());
+
+  for (const modelId of SELECTED_CODEX_MODEL_IDS) {
+    assert.ok(models.some((model) => model.id === modelId));
+  }
+  assert.equal(models.filter((model) => model.id === "gpt-6.1-terra").length, 1);
 });
 
 test("account provider mappings round trip", () => {

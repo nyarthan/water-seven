@@ -8,12 +8,13 @@
     "types": "tsc"
   },
   "dependencies": {
-    "@earendil-works/pi-ai": "1.2.0",
+    "@earendil-works/pi-ai": "1.4.0",
+    "@ff-labs/pi-fff": "0.11.0",
     "effect": "4.0.0-beta.99"
   },
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "1.2.0",
-    "@earendil-works/pi-tui": "1.2.0",
+    "@earendil-works/pi-coding-agent": "1.4.0",
+    "@earendil-works/pi-tui": "1.4.0",
     "@nyarthan/tsconfig": "0.2.0",
     "@types/node": "26.1.1",
     "typescript": "7.0.2"

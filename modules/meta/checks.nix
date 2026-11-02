@@ -155,8 +155,8 @@
           && lib.all (version: version == piPackage.version) pinnedPiDependencyVersions
         ) "Pi resource dependencies must match pi-coding-agent ${piPackage.version}";
         assert lib.assertMsg (
-          piPackage != null && lib.versionAtLeast (piPackage.version or "0") "1.2.0"
-        ) "Shared workstations must provide Pi 1.2.0 or newer";
+          piPackage != null && lib.versionAtLeast (piPackage.version or "0") "1.4.0"
+        ) "Shared workstations must provide Pi 1.4.0 or newer";
         assert lib.assertMsg (
           mcpServerNames == (
             if representativeHost.role == "personal" then
@@ -165,6 +165,7 @@
                 "github"
                 "kibana"
                 "linear"
+                "sonarqube"
               ]
             else if representativeHost.role == "work" then
               [ "github" ]
@@ -453,7 +454,9 @@
             test "$(jq -r '."$schema"' ${piSettings})" = https://pi.dev/schemas/settings.schema.json
             test "$(jq -r '."$schema"' ${piKeybindings})" = https://pi.dev/schemas/keybindings.schema.json
             test "$(jq -r '."$schema"' ${piThemes}/vesper.json)" = https://pi.dev/schemas/theme.schema.json
-            jq -e '.enabledModels | index("openai-codex-work/gpt-5.6-sol")' ${piSettings} >/dev/null
+            jq -e '.defaultProvider == "openai-codex" and .defaultModel == "gpt-6.1-sol"' ${piSettings} >/dev/null
+            jq -e '.enabledModels == ["openai-codex/gpt-6-astra", "openai-codex/gpt-6.1-sol", "openai-codex/gpt-6.1-terra", "openai-codex-work/gpt-6-astra", "openai-codex-work/gpt-6.1-sol", "openai-codex-work/gpt-6.1-terra"]' ${piSettings} >/dev/null
+            jq -e '.packages == ["node_modules/@ff-labs/pi-fff"]' ${piSettings} >/dev/null
             jq -e '.defaultTools == ["+codemode", "+tool_search"]' ${piSettings} >/dev/null
             jq -e '.codemode == {"inlineBudget": 1500, "mode": "on"}' ${piSettings} >/dev/null
             ${lib.optionalString (piMcp != null) ''
@@ -463,6 +466,8 @@
             grep -F 'from "effect"' ${piExtensions}/ask-user-question.ts
             grep -F 'pi.registerProvider(createCodexProvider("work"))' ${piExtensions}/codex-accounts.ts
             test -f ${piNodeModules}/effect/package.json
+            test "$(jq -r .version ${piNodeModules}/@ff-labs/pi-fff/package.json)" = 0.11.0
+            test -f ${piNodeModules}/@ff-labs/pi-fff/src/index.ts
             grep -F 'pi.exec("workmux", ["register-agent"])' ${workmuxExtension}
             grep -F 'pi.on("ui_prompt_start"' ${workmuxExtension}
             ruby "$source/native/agents/scripts/check-skills.rb" ${agentSkills}
@@ -472,7 +477,7 @@
             grep -F 'Never fabricate results' ${piAgentPolicy}
             ! grep -F 'RTK' ${piAgentPolicy}
             node --test \
-              "$source/native/pi/extensions/codex-accounts.test.mjs" \
+              "${piExtensions}/codex-accounts.test.mjs" \
               "$source/native/pi/extensions/workmux-status.test.mjs"
 
             mkdir -p "$HOME/.pi/agent" "$HOME/.agents" "$XDG_CONFIG_HOME/opencode"
@@ -485,6 +490,7 @@
             ln -s ${openCodeAgentPolicy} "$XDG_CONFIG_HOME/opencode/AGENTS.md"
             cmp "$HOME/.pi/agent/AGENTS.md" "$XDG_CONFIG_HOME/opencode/AGENTS.md"
             cp ${piSettings} "$HOME/.pi/agent/settings.json"
+            PI_OFFLINE=1 pi --help | grep -F -- '--fff-mode'
             printf '%s\n' '{"type":"get_state"}' \
               | PI_OFFLINE=1 pi --mode rpc --no-session \
               | grep -F '"success":true'

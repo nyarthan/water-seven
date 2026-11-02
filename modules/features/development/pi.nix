@@ -116,6 +116,11 @@ in
         description = "Search and manage Linear issues, projects, and teams through OAuth";
         exposure = "codemode";
       };
+      sonarqube = {
+        url = "https://api.sonarcloud.io/mcp";
+        description = "Inspect and manage SonarQube Cloud resources through OAuth";
+        exposure = "codemode";
+      };
     };
   };
 }
