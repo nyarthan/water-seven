@@ -118,6 +118,7 @@ in
       };
       sonarqube = {
         url = "https://api.sonarcloud.io/mcp";
+        oauth.clientRegistration = "cimd";
         description = "Inspect and manage SonarQube Cloud resources through OAuth";
         exposure = "codemode";
       };
