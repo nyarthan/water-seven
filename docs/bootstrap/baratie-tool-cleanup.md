@@ -4,7 +4,7 @@ Use this checklist only after [the application and service migration](baratie-ap
 
 ## Verify the personal-role replacements
 
-After activation, start a new login shell and confirm that Linearis and the custom Earendil pi fork resolve through the Home Manager generation rather than `~/.npm-packages/bin`:
+After activation, start a new login shell and confirm that Linearis and Pi resolve through the Home Manager generation rather than `~/.npm-packages/bin`:
 
 ```bash
 type -a linear linearis pi
@@ -13,11 +13,11 @@ linearis --version
 pi --version
 ```
 
-Water Seven declares Linearis and Pi for the personal role. Pi comes from a package-specific pinned Nixpkgs snapshot because the fleet's general package set can lag upstream releases. Their mutable authentication and user state remain outside the Nix store; in particular, `~/.linearis/token` must not enter public configuration.
+Water Seven declares Linearis and Pi for the personal role. Pi and OpenCode come from the shared unstable Nixpkgs input. Their mutable authentication and user state remain outside the Nix store; in particular, `~/.linearis/token` must not enter public configuration.
 
 ## Retire work-only tools from `baratie`
 
-BWS, Claude Code, Headroom, OpenCode, TokenTracker, and the other work-role tools belong on `striker`, not `baratie`. The owner explicitly waived a `striker` continuity gate for first `baratie` activation and accepted that the old commands stop resolving there. This does not authorize deleting credential or application state; review that state separately under company policy.
+BWS, Claude Code, and the other work-only tools belong on `striker`, not `baratie`. OpenCode is declared for both roles. Headroom and TokenTracker are retired from both roles and need no replacement. The owner explicitly waived a `striker` continuity gate for first `baratie` activation and accepted that the old commands stop resolving there. This does not authorize deleting credential or application state; review that state separately under company policy.
 
 Do not add `~/.npm-packages/bin` or `~/.local/bin` to the managed `PATH` on either host.
 
@@ -26,10 +26,12 @@ Do not add `~/.npm-packages/bin` or `~/.local/bin` to the managed `PATH` on eith
 Once the relevant checks pass:
 
 - Remove the global npm installs of `linearis` and `@earendil-works/pi-coding-agent` from `baratie`; their personal-role replacements are Nix-owned. Preserve `~/.linearis/token`.
-- Remove the global npm installs of `@anthropic-ai/claude-code`, `opencode-ai`, and `tokentracker-cli` after their work-role replacements are verified on `striker` and their local use on `baratie` is retired.
+- Remove the global npm install of `@anthropic-ai/claude-code` after its work-role replacement is verified on `striker` and its local use on `baratie` is retired.
+- Remove the global npm install of `opencode-ai` after verifying the Nix-owned OpenCode replacement on `baratie`.
+- Remove the retired global npm install of `tokentracker-cli`; no replacement is required.
 - Remove the rejected global npm installs `ccstatusline` and `eas-cli`.
 - Remove `@opencode-ai/cli` if its legacy `lildax` command is no longer needed.
-- Remove the uv tool `headroom-ai` after its replacement is verified on `striker`.
+- Remove the retired uv tool `headroom-ai`; no replacement is required.
 - Remove the standalone files or links `~/.local/bin/bws`, `~/.local/bin/claude`, and `~/.local/bin/tokensave` after the corresponding work workflow has moved. Remove `~/.local/share/claude/versions` only after confirming it contains executable versions rather than user configuration.
 - Remove the dangling `~/.local/bin/awslocal` and `~/.local/bin/awslocal.bat` links.
 - Confirm `~/.config/mise/config.toml` is Home Manager-owned and its global `[tools]` table is empty. The old global ACLI and Aube declarations and the Homebrew Repomix and RTK formulae have no continuity requirement and may be removed during activation.

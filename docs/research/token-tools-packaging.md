@@ -1,5 +1,7 @@
 # Declarative packaging for TokenTracker and Headroom
 
+Historical research: both tools have been retired from Water Seven and their local package definitions removed. The findings below record the former packaging decision, not the current installation policy.
+
 ## Question
 
 How should Water Seven install the TokenTracker and Headroom command-line tools without retaining mutable global npm or uv tool directories on `PATH`?

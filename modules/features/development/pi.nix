@@ -18,7 +18,7 @@ in
       }:
       let
         pi =
-          (import inputs.pi-nixpkgs {
+          (import inputs.nixpkgs-unstable {
             inherit (pkgs.stdenv.hostPlatform) system;
           }).pi-coding-agent;
         piResources = pkgs.callPackage ../../../packages/pi-resources.nix { };

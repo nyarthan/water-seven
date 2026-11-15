@@ -1,17 +1,32 @@
 --- a/src/config.rs
 +++ b/src/config.rs
-@@ -659,0 +660,5 @@
+@@ -1002,6 +1002,11 @@
+     #[serde(default)]
+     pub nerdfont: Option<bool>,
+
 +    /// Whether to offer interactive agent hook and skill setup. Default: true.
 +    /// Set to false when these resources are managed declaratively. Global-only.
 +    #[serde(default)]
 +    pub setup_wizard: Option<bool>,
 +
-@@ -2687,0 +2693,4 @@
+     /// Inactivity period before an agent is considered stale, in seconds.
+     /// Accepts integer seconds or a duration string such as `90m` or `5h`.
+     #[serde(
+@@ -3538,6 +3543,10 @@
+             );
+         }
+         merged.remotes = self.remotes;
 +
 +        // Setup policy is global-only. A repository must not opt back into
 +        // mutating user-level agent configuration.
 +        merged.setup_wizard = self.setup_wizard;
-@@ -6148,0 +6158,20 @@
+
+         merged
+     }
+@@ -7751,6 +7760,26 @@
+     }
+
+     #[test]
 +    fn setup_wizard_can_be_disabled() {
 +        let config: Config = serde_yaml::from_str("setup_wizard: false").unwrap();
 +        assert_eq!(config.setup_wizard, Some(false));
@@ -32,7 +47,16 @@
 +    }
 +
 +    #[test]
+     fn theme_config_custom_only() {
+         let yaml = r##"
+ theme:
 --- a/src/cli.rs
 +++ b/src/cli.rs
-@@ -996,0 +997 @@
+@@ -1096,6 +1096,7 @@
+     // Check agent status tracking setup after nerdfont.
+     // Uses a separate gate to avoid double-prompting when running `workmux setup`.
+     if config_ok
 +        && cfg.setup_wizard.unwrap_or(true)
+         && should_prompt_status_setup(&cli.command)
+         && let Err(e) = crate::agent_setup::prompt_wizard()
+     {

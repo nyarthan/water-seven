@@ -5,9 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    pi-nixpkgs.url = "github:NixOS/nixpkgs/8c86949e5e05b45ad694e949c97fda4705cf945d";
-
-    workmux.url = "github:raine/workmux/v0.1.263";
+    workmux.url = "github:raine/workmux/v0.1.282";
     workmux.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
     flake-parts.url = "github:hercules-ci/flake-parts";

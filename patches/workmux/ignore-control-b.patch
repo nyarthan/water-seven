@@ -1,13 +1,27 @@
 --- a/src/command/dashboard/keymap.rs
 +++ b/src/command/dashboard/keymap.rs
-@@ -68 +68 @@
+@@ -66,7 +66,7 @@
+         KeyCode::Char('/') => Some(Action::EnterFilterMode),
+         KeyCode::Char('o') => Some(Action::OpenPr),
+         KeyCode::Char('O') => Some(Action::OpenPrChecks),
 -        KeyCode::Char('b') => Some(Action::ShowBaseBranchPicker),
 +        KeyCode::Char('b') if key.modifiers.is_empty() => Some(Action::ShowBaseBranchPicker),
-@@ -112 +112 @@
+         // Act only while the remote servers footer tip is on screen.
+         KeyCode::Char('g') => Some(Action::OpenRemoteGuide),
+         KeyCode::Char('x') => Some(Action::DismissRemoteTip),
+@@ -113,7 +113,7 @@
+         KeyCode::Char('s') => Some(Action::CycleWorktreeSortMode),
+         KeyCode::Char('p') => Some(Action::ShowProjectPicker),
+         KeyCode::Char('a') => Some(Action::AddWorktree),
 -        KeyCode::Char('b') => Some(Action::ShowBaseBranchPicker),
 +        KeyCode::Char('b') if key.modifiers.is_empty() => Some(Action::ShowBaseBranchPicker),
-@@ -344,0 +345,14 @@
-+    }
+         KeyCode::Char('/') => Some(Action::EnterFilterMode),
+         KeyCode::Char('T') => Some(Action::CycleColorScheme),
+         KeyCode::Char(':') => Some(Action::ShowCommandPalette),
+@@ -308,6 +308,20 @@
+ #[cfg(test)]
+ mod tests {
+     use super::*;
 +
 +    #[test]
 +    fn test_ctrl_b_is_not_treated_as_base_branch_key() {
@@ -16,8 +30,12 @@
 +
 +        for context in [Context::DashboardNormal, Context::WorktreeNormal] {
 +            assert_eq!(
-+                action_for_key(context, plain_b),
++                action_for_key(context, plain_b, InputExitKey::default()),
 +                Some(Action::ShowBaseBranchPicker)
 +            );
-+            assert_eq!(action_for_key(context, ctrl_b), None);
++            assert_eq!(action_for_key(context, ctrl_b, InputExitKey::default()), None);
 +        }
++    }
+
+     #[test]
+     fn remote_tip_keys_belong_to_the_agents_view() {
