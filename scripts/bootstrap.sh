@@ -159,7 +159,8 @@ if [[ -n $TARGET ]]; then
   fi
 
   phase "preflight"
-  DISK=$(nix eval --raw "$SOURCE#nixosConfigurations.$HOST.config.disko.devices.disk.system.device" 2>/dev/null) \
+  DISK=$(nix eval --raw --file "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
+    "nixosConfigurations.$HOST.config.disko.devices.disk.system.device" 2>/dev/null) \
     || fail "$HOST does not yet have a complete Disko configuration"
   ssh -o IgnoreUnknown=UseKeychain "$TARGET" test -b "$DISK" \
     || fail "$DISK is not a block device on $TARGET"
@@ -169,6 +170,12 @@ if [[ -n $TARGET ]]; then
   ssh -o IgnoreUnknown=UseKeychain "$TARGET" \
     lsblk -o NAME,PATH,SIZE,TYPE,FSTYPE,MOUNTPOINTS "$DISK"
 
+  phase "build installation closures before erasure"
+  DISKO_SCRIPT=$(nix-build "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
+    -A "nixosConfigurations.$HOST.config.system.build.diskoScript" --no-out-link)
+  NIXOS_SYSTEM=$(nix-build "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
+    -A "nixosConfigurations.$HOST.config.system.build.toplevel" --no-out-link)
+
   phase "destructive authorization"
   confirm_erasure "$HOST" "$DISK" "$TARGET"
   read_luks_secret
@@ -176,7 +183,7 @@ if [[ -n $TARGET ]]; then
   phase "remote NixOS installation"
   nixos-anywhere \
     --phases kexec,disko,install \
-    --flake "$SOURCE#$HOST" \
+    --store-paths "$DISKO_SCRIPT" "$NIXOS_SYSTEM" \
     --target-host "$TARGET" \
     --ssh-option IgnoreUnknown=UseKeychain \
     --disk-encryption-keys /tmp/water-seven-luks.key "$LUKS_SECRET_FILE"
@@ -218,21 +225,23 @@ if [[ $PLATFORM == darwin ]]; then
 
   phase "build $HOST"
   RESULT=$(mktemp -d "${TMPDIR:-/tmp}/water-seven-darwin.XXXXXX")/result
-  nix build "$SOURCE#darwinConfigurations.$HOST.system" --out-link "$RESULT"
+  nix-build "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
+    -A "darwinConfigurations.$HOST.system" --out-link "$RESULT"
 
   phase "prepare first nix-darwin activation"
   prepare_darwin_shell_files
 
   phase "activate $HOST"
-  sudo "$RESULT/sw/bin/darwin-rebuild" switch --flake "$SOURCE#$HOST"
+  sudo nix-env -p /nix/var/nix/profiles/system --set "$RESULT"
+  sudo "$RESULT/sw/bin/darwin-rebuild" activate
 
   phase "post-activation checks"
   [[ $(scutil --get HostName) == "$HOST" ]] || fail "declared host name was not activated"
   [[ $(dscl . -read /Users/jannis UserShell) == "UserShell: /run/current-system/sw/bin/bash" ]] \
     || fail "jannis does not have the declared Bash shell"
 
-  FOLLOW_UP_STEPS=$(nix eval --raw \
-    "$SOURCE#darwinConfigurations.$HOST.config.waterSeven.bootstrap.followUpSteps" \
+  FOLLOW_UP_STEPS=$(nix eval --raw --file "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
+    "darwinConfigurations.$HOST.config.waterSeven.bootstrap.followUpSteps" \
     --apply 'steps: builtins.concatStringsSep "\n" steps')
   if [[ -n $FOLLOW_UP_STEPS ]]; then
     printf '\nManual macOS follow-up:\n'
@@ -251,7 +260,8 @@ fi
 command -v nixos-install >/dev/null || fail "nixos-install is unavailable; boot a standard NixOS installer"
 
 phase "preflight"
-DISK=$(nix eval --raw "$SOURCE#nixosConfigurations.$HOST.config.disko.devices.disk.system.device" 2>/dev/null) \
+DISK=$(nix eval --raw --file "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
+  "nixosConfigurations.$HOST.config.disko.devices.disk.system.device" 2>/dev/null) \
   || fail "$HOST does not yet have a complete Disko configuration"
 [[ -b $DISK ]] || fail "$DISK is not a block device"
 DISK_SIZE=$(lsblk --bytes --nodeps --noheadings --output SIZE "$DISK" | tr -d '[:space:]')
@@ -259,11 +269,12 @@ validate_install_disk_size "$DISK" "this machine" "$DISK_SIZE"
 lsblk -o NAME,PATH,SIZE,TYPE,FSTYPE,MOUNTPOINTS "$DISK"
 
 phase "build $HOST before erasure"
-nix build "$SOURCE#nixosConfigurations.$HOST.config.system.build.toplevel" --no-link
+NIXOS_SYSTEM=$(nix-build "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
+  -A "nixosConfigurations.$HOST.config.system.build.toplevel" --no-out-link)
 
 ENCRYPTED_PARTITION=$(
-  nix eval --raw \
-    "$SOURCE#nixosConfigurations.$HOST.config.disko.devices.disk.system.content.partitions.encrypted.device"
+  nix eval --raw --file "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
+    "nixosConfigurations.$HOST.config.disko.devices.disk.system.content.partitions.encrypted.device"
 )
 LOCAL_LUKS_PATH=/tmp/water-seven-luks.key
 if mountpoint -q /mnt && [[ -e /dev/mapper/crypted ]]; then
@@ -273,7 +284,9 @@ elif [[ -b $ENCRYPTED_PARTITION ]] \
   phase "remount existing Water Seven installation"
   read_luks_secret
   install -m 0600 "$LUKS_SECRET_FILE" "$LOCAL_LUKS_PATH"
-  disko --mode mount --flake "$SOURCE#$HOST"
+  MOUNT_SCRIPT=$(nix-build "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
+    -A "nixosConfigurations.$HOST.config.system.build.mountScript" --no-out-link)
+  "$MOUNT_SCRIPT"
 else
   phase "destructive authorization"
   confirm_erasure "$HOST" "$DISK" "this machine"
@@ -281,7 +294,9 @@ else
   install -m 0600 "$LUKS_SECRET_FILE" "$LOCAL_LUKS_PATH"
 
   phase "partition, encrypt, and mount"
-  disko --mode destroy,format,mount --flake "$SOURCE#$HOST"
+  DISKO_SCRIPT=$(nix-build "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
+    -A "nixosConfigurations.$HOST.config.system.build.diskoScript" --no-out-link)
+  "$DISKO_SCRIPT"
 fi
 rm -f "$LOCAL_LUKS_PATH"
 LOCAL_LUKS_PATH=
@@ -290,7 +305,7 @@ if [[ -e /mnt/nix/var/nix/profiles/system ]]; then
   phase "install NixOS (already complete)"
 else
   phase "install NixOS"
-  nixos-install --flake "$SOURCE#$HOST" --no-root-password
+  nixos-install --system "$NIXOS_SYSTEM" --no-root-password
 fi
 
 if [[ -d /mnt/home/jannis/Projects/water-seven/.git ]]; then

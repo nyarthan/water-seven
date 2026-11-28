@@ -1,23 +1,23 @@
 {
-  flake.modules = {
-    nixos.shared-workstation = { pkgs, ... }: {
+  modules = {
+    nixos.bitwarden = { pkgs, ... }: {
       environment.systemPackages = [ pkgs.bitwarden-desktop ];
     };
 
-    darwin.shared-workstation = { pkgs, ... }: {
+    darwin.bitwarden = { pkgs, ... }: {
       fonts.packages = [ pkgs.iosevka ];
       environment.systemPackages = [ pkgs.bitwarden-desktop ];
     };
 
-    homeManager.shared-workstation = { pkgs, ... }: {
+    homeManager.bitwarden = { pkgs, ... }: {
       home.packages = [ pkgs.bitwarden-cli ];
     };
 
-    nixos.role-personal = { pkgs, ... }: {
+    nixos.chrome = { pkgs, ... }: {
       environment.systemPackages = [ pkgs.google-chrome ];
     };
 
-    darwin.role-personal = { pkgs, ... }: {
+    darwin.chrome = { pkgs, ... }: {
       environment.systemPackages = [ pkgs.google-chrome ];
     };
   };

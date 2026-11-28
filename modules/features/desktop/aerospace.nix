@@ -1,6 +1,6 @@
 { inputs, lib, ... }:
 {
-  flake.modules.darwin.platform-darwin =
+  modules.darwin.aerospace =
     { pkgs, ... }:
     let
       unstable = import inputs.nixpkgs-unstable {

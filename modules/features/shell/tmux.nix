@@ -3,7 +3,7 @@ let
   projectsDirectory = config.waterSeven.projectsDirectory;
 in
 {
-  flake.modules.homeManager.shared-workstation =
+  modules.homeManager.tmux =
     { config, pkgs, ... }:
     let
       checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";

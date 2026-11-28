@@ -3,7 +3,7 @@ let
   projectsDirectory = config.waterSeven.projectsDirectory;
 in
 {
-  flake.modules.homeManager.shared-workstation =
+  modules.homeManager.workmux =
     {
       config,
       lib,

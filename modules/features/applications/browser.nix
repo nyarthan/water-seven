@@ -1,5 +1,5 @@
 {
-  flake.modules =
+  modules =
     let
       # Leave the optional update URL unset. Helium routes the default Web Store
       # URL through its extension proxy; an explicit Google URL is treated as an
@@ -15,7 +15,7 @@
       };
     in
     {
-      nixos.shared-workstation = { pkgs, ... }: {
+      nixos.browser = { pkgs, ... }: {
         environment = {
           systemPackages = [ (pkgs.callPackage ../../../packages/helium.nix { }) ];
           etc = {
@@ -27,7 +27,7 @@
         };
       };
 
-      darwin.shared-workstation =
+      darwin.browser =
         { pkgs, ... }:
         let
           extensionPolicyProfile = (pkgs.formats.plist { }).generate "helium-extension-policy.mobileconfig" {
@@ -89,7 +89,7 @@
           ];
         };
 
-      homeManager.platform-nixos = {
+      homeManager.browser = {
         xdg.mimeApps = {
           enable = true;
           defaultApplications = {
@@ -100,7 +100,7 @@
         };
       };
 
-      homeManager.host-baratie =
+      homeManager.browser-launchers =
         { pkgs, ... }:
         let
           heliumExecutable = "/Applications/Helium.app/Contents/MacOS/Helium";

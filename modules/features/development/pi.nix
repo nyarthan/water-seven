@@ -8,8 +8,8 @@ let
   };
 in
 {
-  flake.modules.homeManager = {
-    shared-workstation =
+  modules.homeManager = {
+    pi =
       {
         config,
         lib,
@@ -37,7 +37,7 @@ in
         options.waterSeven.pi.mcpServers = lib.mkOption {
           type = lib.types.attrsOf (lib.types.attrsOf lib.types.anything);
           default = { };
-          description = "Role-scoped MCP servers exposed through Pi.";
+          description = "Host-selected MCP servers exposed through Pi.";
         };
 
         config = {
@@ -93,9 +93,9 @@ in
         };
       };
 
-    role-work.waterSeven.pi.mcpServers.github = githubMcp;
+    pi-github.waterSeven.pi.mcpServers.github = githubMcp;
 
-    role-personal.waterSeven.pi.mcpServers = {
+    pi-services.waterSeven.pi.mcpServers = {
       github = githubMcp;
       kibana = {
         url = "https://bm-serverless-ff1baa.kb.eu-central-1.aws.elastic.cloud/api/agent_builder/mcp";

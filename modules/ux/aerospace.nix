@@ -54,7 +54,7 @@ in
 {
   waterSeven.ux.desktop.adapters.aerospace = commands;
 
-  flake.modules.homeManager.platform-darwin =
+  modules.homeManager.aerospace =
     { pkgs, ... }:
     let
       toml = pkgs.formats.toml { };

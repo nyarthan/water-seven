@@ -1,30 +1,54 @@
 { config, ... }:
 let
-  modules = config.flake.modules;
+  inherit (config) modules;
 in
 {
   waterSeven.hosts.baratie = {
     platform = "darwin";
     system = "aarch64-darwin";
-    role = "personal";
     deploymentReady = true;
 
-    os.imports = [
-      modules.darwin.shared-workstation
-      modules.darwin.role-personal
-      modules.darwin.platform-darwin
-      modules.darwin.host-baratie
+    os.imports = with modules.darwin; [
+      account
+      package-policy
+      nix
+      bootstrap
+      bitwarden
+      browser
+      darwin
+      ghostty-darwin
+      chrome
+      mos
+      baratie-applications
+      aerospace
+      macos-defaults
+      git
+      mini-merry-vm
+      host-baratie
     ];
 
-    home.imports = [
-      modules.homeManager.shared-workstation
-      modules.homeManager.role-personal
-      modules.homeManager.platform-darwin
-      modules.homeManager.host-baratie
+    home.imports = with modules.homeManager; [
+      account
+      bitwarden
+      bash
+      tmux
+      ghostty
+      neovim
+      git
+      workmux
+      agents
+      pi
+      darwin
+      ghostty-darwin
+      aerospace
+      mos
+      baratie-tools
+      browser-launchers
+      pi-services
     ];
   };
 
-  flake.modules.darwin.host-baratie = {
+  modules.darwin.host-baratie = {
     nix = {
       linux-builder.enable = true;
       settings.trusted-users = [ "jannis" ];
@@ -44,5 +68,4 @@ in
     system.stateVersion = 6;
   };
 
-  flake.modules.homeManager.host-baratie = { };
 }

@@ -13,14 +13,14 @@ let
   );
 in
 {
-  flake.modules = {
-    nixos.platform-nixos = { pkgs, ... }: {
+  modules = {
+    nixos.ghostty-linux = { pkgs, ... }: {
       environment.systemPackages = [ pkgs.ghostty ];
     };
 
     # The pinned nixpkgs Ghostty package does not support Darwin. Suppress
     # quarantine only for this declaratively trusted fallback, never globally.
-    darwin.platform-darwin = {
+    darwin.ghostty-darwin = {
       homebrew.casks = [
         {
           name = "ghostty";
@@ -30,7 +30,7 @@ in
     };
 
     homeManager = {
-      shared-workstation =
+      ghostty =
         { config, ... }:
         let
           checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";
@@ -40,7 +40,7 @@ in
             config.lib.file.mkOutOfStoreSymlink "${checkout}/native/ghostty/config";
         };
 
-      platform-nixos =
+      ghostty-linux =
         { config, ... }:
         let
           checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";
@@ -55,7 +55,7 @@ in
           '';
         };
 
-      platform-darwin =
+      ghostty-darwin =
         { config, ... }:
         let
           checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";
@@ -71,5 +71,21 @@ in
           '';
         };
     };
+  };
+
+  perSystem = { pkgs, forHosts, ... }: {
+    checks = lib.optionalAttrs pkgs.stdenv.isDarwin (
+      forHosts "ghostty" (
+        { name, os, ... }:
+        let
+          casks = os.homebrew.casks;
+        in
+        assert lib.assertMsg (
+          lib.all (cask: !(cask.args.no_quarantine or false) || cask.name == "ghostty") casks
+          && lib.any (cask: cask.name == "ghostty" && (cask.args.no_quarantine or false)) casks
+        ) "Only the trusted Ghostty fallback may bypass quarantine";
+        pkgs.runCommand "water-seven-ghostty-${name}" { } "touch $out"
+      )
+    );
   };
 }

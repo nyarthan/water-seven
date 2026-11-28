@@ -1,7 +1,6 @@
 # Creating `mini-sunny` in UTM
 
-`mini-sunny` is a disposable `aarch64-darwin` workstation with the `egghead`
-role. The UTM envelope and macOS installation are manual; nix-darwin and Home
+`mini-sunny` is a disposable `aarch64-darwin` test workstation. The UTM envelope and macOS installation are manual; nix-darwin and Home
 Manager own the workstation configuration inside the guest.
 
 ## VM envelope
@@ -34,7 +33,7 @@ Install Apple's Command Line Tools if `git` requests them:
 xcode-select --install
 ```
 
-Homebrew must not be installed manually. The Darwin platform activates its
+Homebrew must not be installed manually. The Darwin system feature activates its
 pinned installation through `nix-homebrew`; nix-darwin then manages the
 declared casks.
 

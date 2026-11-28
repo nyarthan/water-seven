@@ -1,30 +1,45 @@
 { config, inputs, ... }:
 let
-  modules = config.flake.modules;
+  inherit (config) modules;
 in
 {
   waterSeven.hosts.mini-merry = {
     platform = "nixos";
     system = "aarch64-linux";
-    role = "egghead";
     deploymentReady = true;
 
-    os.imports = [
-      modules.nixos.shared-workstation
-      modules.nixos.role-egghead
-      modules.nixos.platform-nixos
-      modules.nixos.host-mini-merry
+    os.imports = with modules.nixos; [
+      account
+      package-policy
+      nix
+      bootstrap
+      bitwarden
+      browser
+      nixos
+      ghostty-linux
+      hyprland
+      host-mini-merry
     ];
 
-    home.imports = [
-      modules.homeManager.shared-workstation
-      modules.homeManager.role-egghead
-      modules.homeManager.platform-nixos
-      modules.homeManager.host-mini-merry
+    home.imports = with modules.homeManager; [
+      account
+      bitwarden
+      bash
+      tmux
+      ghostty
+      neovim
+      git
+      workmux
+      agents
+      pi
+      nixos
+      ghostty-linux
+      hyprland
+      browser
     ];
   };
 
-  flake.modules.nixos.host-mini-merry = {
+  modules.nixos.host-mini-merry = {
     imports = [ inputs.disko.nixosModules.disko ];
 
     networking.hostName = "mini-merry";
@@ -85,5 +100,4 @@ in
     services.qemuGuest.enable = true;
   };
 
-  flake.modules.homeManager.host-mini-merry = { };
 }

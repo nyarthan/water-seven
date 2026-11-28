@@ -1,6 +1,7 @@
 {
   config,
   inputs,
+  revision,
   lib,
   ...
 }:
@@ -16,8 +17,6 @@ let
       lib.hasSuffix "-linux" host.system
     else
       lib.hasSuffix "-darwin" host.system;
-
-  revision = inputs.self.rev or null;
 
   mkNixos =
     name: host:
@@ -62,7 +61,7 @@ let
     };
 in
 {
-  flake = {
+  configurations = {
     nixosConfigurations = lib.mapAttrs mkNixos nixosHosts;
     darwinConfigurations = lib.mapAttrs mkDarwin darwinHosts;
   };

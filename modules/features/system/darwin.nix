@@ -8,7 +8,7 @@ let
   username = config.waterSeven.username;
 in
 {
-  flake.modules.darwin.platform-darwin = {
+  modules.darwin.darwin = {
     imports = [ inputs.nix-homebrew.darwinModules.nix-homebrew ];
 
     nix.enable = true;
@@ -38,7 +38,7 @@ in
     };
   };
 
-  flake.modules.homeManager.platform-darwin = {
+  modules.homeManager.darwin = {
     home = {
       homeDirectory = "/Users/${username}";
       sessionVariables = {

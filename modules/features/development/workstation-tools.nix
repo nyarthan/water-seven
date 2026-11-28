@@ -1,12 +1,12 @@
 { inputs, lib, ... }:
 {
-  flake.modules = {
-    darwin.role-work = {
+  modules = {
+    darwin.striker-tools = {
       homebrew.brews = [ "mole" ];
     };
 
     homeManager = {
-      role-work =
+      striker-tools =
         { pkgs, ... }:
         let
           unstable = import inputs.nixpkgs-unstable {
@@ -41,7 +41,7 @@
             ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.mole ];
         };
 
-      role-personal =
+      baratie-tools =
         { pkgs, ... }:
         let
           unstable = import inputs.nixpkgs-unstable {
@@ -49,21 +49,21 @@
           };
         in
         {
-          home.packages = [
-            pkgs.dust
-            pkgs.gh
-            pkgs.k9s
-            pkgs.lazygit
-            pkgs.uv
-            (pkgs.callPackage ../../../packages/linearis.nix { })
-            unstable.opencode
-          ];
-
-          home.sessionPath = [ "$HOME/.local/share/uv/bin" ];
-
-          home.sessionVariables = {
-            DO_NOT_TRACK = "1";
-            UV_TOOL_BIN_DIR = "$HOME/.local/share/uv/bin";
+          home = {
+            packages = [
+              pkgs.dust
+              pkgs.gh
+              pkgs.k9s
+              pkgs.lazygit
+              pkgs.uv
+              (pkgs.callPackage ../../../packages/linearis.nix { })
+              unstable.opencode
+            ];
+            sessionPath = [ "$HOME/.local/share/uv/bin" ];
+            sessionVariables = {
+              DO_NOT_TRACK = "1";
+              UV_TOOL_BIN_DIR = "$HOME/.local/share/uv/bin";
+            };
           };
         };
     };

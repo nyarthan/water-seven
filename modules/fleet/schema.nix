@@ -46,14 +46,6 @@ in
                 ];
               };
 
-              role = mkOption {
-                type = types.enum [
-                  "work"
-                  "personal"
-                  "egghead"
-                ];
-              };
-
               deploymentReady = mkOption {
                 type = types.bool;
                 description = "Whether guided bootstrap may activate or install this host.";

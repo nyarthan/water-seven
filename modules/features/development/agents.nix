@@ -1,5 +1,5 @@
 _: {
-  flake.modules.homeManager.shared-workstation =
+  modules.homeManager.agents =
     { config, lib, ... }:
     {
       home.file = {

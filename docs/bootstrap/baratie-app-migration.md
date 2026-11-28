@@ -1,6 +1,6 @@
 # `baratie` application and service migration
 
-Use this checklist before setting `baratie.deploymentReady = true`. It migrates the personally owned Mac from Tendril, MAS, vendor installers, and unmanaged Homebrew to the selected Water Seven personal role without reading or deleting application databases, browser profiles, Keychain items, private keys, or credential contents.
+Use this checklist before setting `baratie.deploymentReady = true`. It migrates the personally owned Mac from Tendril, MAS, vendor installers, and unmanaged Homebrew to its selected Water Seven host configuration without reading or deleting application databases, browser profiles, Keychain items, private keys, or credential contents.
 
 Never use Homebrew `zap` cleanup or an application-cleaner tool during migration. Preserve mutable application state unless a separate deletion decision explicitly names it.
 
@@ -69,7 +69,7 @@ Retire these only through the staged procedure below:
 - WezTerm
 - Zen
 - Claude Code URL Handler
-- Obsidian, qBittorrent, and VLC from the old personal-host installation; these now belong to the work role
+- Obsidian, qBittorrent, and VLC from the old personal-host installation; these are now selected only by `striker`
 
 Bitwarden, Slack, and WhatsApp currently have MAS copies. Google Chrome, ProtonVPN, OrbStack, and several cask-selected applications currently have vendor/manual copies. Remove those old application bundles only after the selected replacement opens successfully and mutable state is still available.
 
@@ -110,8 +110,8 @@ Stopping PostgreSQL does not authorize deleting its data. Preserve all PostgreSQ
 From the Water Seven checkout:
 
 ```bash
-nix flake check --all-systems --no-build
-nix build .#checks.aarch64-darwin.host-baratie --no-link
+scripts/check.sh --eval-only
+nix-build -A checks.host-baratie --no-out-link
 ```
 
 Do not change `deploymentReady` yet.
@@ -234,7 +234,7 @@ linearis --version
 /opt/homebrew/bin/brew services list
 ```
 
-The personal role should have no Homebrew formulae after cleanup. Do not authenticate Linearis merely to test executable ownership.
+`baratie` should have no Homebrew formulae after cleanup. Do not authenticate Linearis merely to test executable ownership.
 
 ## Phase 4: retire applications and services
 
@@ -272,8 +272,8 @@ Remove obsolete application bundles only after their replacements and dependent 
 After cleanup and another reboot:
 
 ```bash
-nix run .#bootstrap -- baratie
-nix build .#checks.aarch64-darwin.host-baratie --no-link
+"$(nix-build -A packages.bootstrap --no-out-link)/bin/bootstrap" baratie
+nix-build -A checks.host-baratie --no-out-link
 /opt/homebrew/bin/brew bundle check
 launchctl list | grep -E 'postgres|git-scm|podman|tailscale|karabiner|figma|DockDoor|zoom' || true
 pgrep -x Mos

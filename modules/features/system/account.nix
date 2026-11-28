@@ -4,8 +4,8 @@ let
   projectsDirectory = config.waterSeven.projectsDirectory;
 in
 {
-  flake.modules = {
-    nixos.shared-workstation = { pkgs, ... }: {
+  modules = {
+    nixos.account = { pkgs, ... }: {
       users.users.${username} = {
         isNormalUser = true;
         uid = 1000;
@@ -18,7 +18,7 @@ in
       environment.shells = [ pkgs.bashInteractive ];
     };
 
-    darwin.shared-workstation = { pkgs, ... }: {
+    darwin.account = { pkgs, ... }: {
       users.users.${username} = {
         home = "/Users/${username}";
         shell = pkgs.bashInteractive;
@@ -34,7 +34,7 @@ in
       '';
     };
 
-    homeManager.shared-workstation = {
+    homeManager.account = {
       home = {
         inherit username;
         stateVersion = "26.05";

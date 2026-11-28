@@ -19,16 +19,16 @@ Create an operator-maintained, public system configuration with:
 
 The initial fleet is:
 
-| Host | Platform | Role |
+| Host | Platform | Purpose |
 |---|---|---|
-| `mini-merry` | `aarch64-linux` NixOS VM hosted on the Mac | Complete test workstation; `egghead` role |
-| `mini-sunny` | `aarch64-darwin` macOS VM hosted on the Mac | Disposable Darwin test workstation; `egghead` role |
+| `mini-merry` | `aarch64-linux` NixOS VM hosted on the Mac | Complete test workstation |
+| `mini-sunny` | `aarch64-darwin` macOS VM hosted on the Mac | Disposable Darwin test workstation |
 | `baratie` | `aarch64-darwin` MacBook | Personally owned personal workstation |
 | `striker` | `x86_64-linux` NixOS notebook | Company-owned work workstation |
 
 The Mac currently reports another hostname (`ghost`), but its declared identity going forward is `baratie`.
 
-Future VMs, desktops, and servers may be added when they have concrete roles. Do not generalize for them now.
+Future VMs, desktops, and servers may be added when they have concrete uses. Do not generalize for them now.
 
 ## Project identity
 
@@ -86,27 +86,21 @@ Water Seven is personal infrastructure, not a framework for arbitrary users. Add
 
 ### Nix structure
 
-Use a **dendritic** flake architecture.
+Use feature-oriented Nix modules with **Tack** dependency pinning and an ordinary `default.nix` entrypoint, not a root flake or flake-parts.
 
 - Stable nixpkgs is the default package universe.
 - Home Manager is integrated into NixOS and nix-darwin generations.
-- One flake revision pins all hosts.
-- Profiles compose statically at evaluation time.
+- One Git revision, including Tack's lock, pins all hosts.
+- Each host directly selects reusable features at evaluation time; there is no profile or host-role domain model.
+- Features own their platform implementations and colocated checks. Central code only materializes hosts, collects checks, and handles repository-wide validation.
 - The initial supported systems are `aarch64-darwin`, `aarch64-linux`, and `x86_64-linux`.
 - Individual features may explicitly and locally select a package from nixpkgs-unstable when stable is inadequate.
 - Do not expose a general unstable package namespace throughout the configuration.
 - Allow unfree packages through an explicit allowlist.
 
-Expected profile composition:
+Host selections preserve each machine's applications and integrations. Work/personal switching belongs to each application through native accounts, browser profiles, shell hooks, or Git includes. Host identity is neither device ownership nor a credential-security boundary. Shell, editor, terminal, and interaction behavior remain shared where appropriate.
 
-```text
-shared workstation
-    └── role: work, personal, or VM test role
-          └── platform: macOS or NixOS
-                └── host: hardware facts and exceptions
-```
-
-The work/personal distinction is mostly accounts, credentials, applications, and other role-specific configuration. A host role describes primary use, not device ownership or a credential-security boundary. Shell, editor, terminal, and interaction behavior remain shared.
+See [the configuration architecture](docs/architecture.md) for the module and check interface.
 
 ### Declarative management tiers
 
@@ -354,7 +348,7 @@ Shell history uses the same tool/configuration but does not synchronize between 
 
 Mise is installed and activated as a compatibility mechanism for projects that declare it. Its Home Manager-owned global tool table is intentionally empty. Devenv is installed on every workstation, its TUI uses the top-aligned viewport, and its native Bash hook activates project environments after an explicit `devenv allow`. Prefer Nix development shells in projects under personal control. One project owns its toolchain; do not combine Nix, devenv, and mise ownership for the same tools.
 
-Every workstation uses the Nix-owned Earendil Pi release and must not downgrade the version that preceded migration. Pi exposes role-scoped first-party MCP servers through codemode and deferred tool search so their schemas do not occupy every model request. Personal hosts use Atlassian and Linear OAuth MCP servers; personal and work hosts use GitHub MCP with the existing GitHub CLI login as a local credential broker. OAuth tokens and GitHub CLI credentials remain application-owned mutable state. Test hosts receive no MCP servers or real credentials.
+Every workstation uses the Nix-owned Earendil Pi release and must not downgrade the version that preceded migration. Pi exposes host-selected first-party MCP servers through codemode and deferred tool search so their schemas do not occupy every model request. `baratie` selects Atlassian, Linear, Kibana, SonarQube, and GitHub MCP; `striker` selects GitHub MCP. GitHub uses the existing GitHub CLI login as a local credential broker. OAuth tokens and GitHub CLI credentials remain application-owned mutable state. Test hosts receive no MCP servers or real credentials.
 
 Direnv activation requires `direnv allow` once per checkout. After trust is granted, entering a supported project activates its declared environment automatically. Projects without environment declarations are left alone.
 
@@ -380,9 +374,9 @@ Initial shared GUI baseline:
 - Platform window manager
 - Platform launcher
 
-Chrome is installed only by the personal role.
+Chrome is currently selected only by `baratie`.
 
-The `baratie` personal role additionally retains Affinity, AusweisApp, ChatGPT, Factorio, Hollow Knight: Silksong, LibreOffice, Logi Tune, Microsoft Teams and AutoUpdate, Mos, OrbStack, ProtonVPN, P-touch Editor, ScanSnap Home, Slack, Steam, TablePlus, WhatsApp, Yubico Authenticator, and YubiKey Manager. Steam remains because the selected games depend on it. Logi Tune, Microsoft AutoUpdate, ScanSnap Home and its device state, YubiKey Manager, and Steam game state remain documented mutable installations where declarative ownership is unsuitable or incomplete.
+`baratie` additionally retains Affinity, AusweisApp, ChatGPT, Factorio, Hollow Knight: Silksong, LibreOffice, Logi Tune, Microsoft Teams and AutoUpdate, Mos, OrbStack, ProtonVPN, P-touch Editor, ScanSnap Home, Slack, Steam, TablePlus, WhatsApp, Yubico Authenticator, and YubiKey Manager. Steam remains because the selected games depend on it. Logi Tune, Microsoft AutoUpdate, ScanSnap Home and its device state, YubiKey Manager, and Steam game state remain documented mutable installations where declarative ownership is unsuitable or incomplete.
 
 Add other communication, office, media, gaming, and applications deliberately after the foundation exists. The current Mac's installed application list is evidence, not desired state. Follow [the `baratie` application migration checklist](docs/bootstrap/baratie-app-migration.md) for source ownership and removal decisions.
 
@@ -450,7 +444,7 @@ Tailscale is deferred until remote access or VM connectivity becomes a real work
 
 ## Credential security
 
-Water Seven uses separate credential authorities and revocation domains rather than one universal vault. Host roles provide defaults, but they are not security boundaries: a relying party such as GitHub may span personal and work contexts while its individual credentials retain distinct ownership and revocation.
+Water Seven uses separate credential authorities and revocation domains rather than one universal vault. Host feature selections are not security boundaries: a relying party such as GitHub may span personal and work contexts while its individual credentials retain distinct ownership and revocation.
 
 The full rationale, platform findings, and rollout sequence are in [Credential and secret security architecture](docs/research/credential-security-architecture.md) and [ADR 0001](docs/adr/0001-separate-credential-authorities.md).
 
@@ -491,7 +485,7 @@ Do not initially add YubiKey PIV login to macOS. `baratie` keeps FileVault passw
 
 Every disk credential is unique and independent of the Unix login password.
 
-`striker` retains its existing high-entropy LUKS2 recovery passphrase. Because it is company-owned, company policy must authorize custody of that passphrase and any future TPM or YubiKey enrollment before Water Seven changes the volume's unlock authorities. Do not enroll personal YubiKeys merely because the host has a work role.
+`striker` retains its existing high-entropy LUKS2 recovery passphrase. Because it is company-owned, company policy must authorize custody of that passphrase and any future TPM or YubiKey enrollment before Water Seven changes the volume's unlock authorities. Workstation configuration does not authorize enrolling personal YubiKeys.
 
 Use transparent TPM2-assisted unlock for `striker` only after its boot-integrity design and the company's authority requirements have both been validated. A recognized signed boot chain may then unlock LUKS without user input; the OS login becomes the user-authentication boundary. This deliberately accepts that the root filesystem is mounted at the login screen in exchange for protection against SSD removal and unauthorized measured boot paths without an extra normal-boot prompt.
 
@@ -523,7 +517,7 @@ Do not put password-manager sessions, OAuth state, GitHub CLI sessions, disk rec
 
 ### Local and renewable credentials
 
-Applications use Keychain on macOS and Secret Service on Linux when supported. GNOME Keyring is the selected NixOS Secret Service implementation despite the non-GNOME desktop because it provides the widely supported interface and PAM integration. Install only the keyring/Secret Service closure required for that role; do not add the GNOME desktop, GNOME applications, or GNOME Keyring's SSH/GPG-agent responsibilities.
+Applications use Keychain on macOS and Secret Service on Linux when supported. GNOME Keyring is the selected NixOS Secret Service implementation despite the non-GNOME desktop because it provides the widely supported interface and PAM integration. Install only the keyring/Secret Service closure required for credential brokering; do not add the GNOME desktop, GNOME applications, or GNOME Keyring's SSH/GPG-agent responsibilities.
 
 Otherwise, a mode-`0600` application-owned file on the encrypted volume is acceptable. A FIDO-only Linux login cannot automatically provide a login-keyring password; prompt to unlock the keyring rather than storing that password to bypass the prompt. Water Seven owns broker availability and non-secret integration, never Keychain/keyring contents or interactive access decisions.
 
@@ -533,7 +527,7 @@ Browser-generated and OAuth CLI credentials remain application-owned mutable sta
 
 Use SSH-format Git commit and tag signatures from a dedicated resident FIDO2 signing credential, distinct from SSH authentication. Register primary and backup signing keys independently.
 
-Keep author name and email in private personal/work identity files restored from the corresponding approved authority or created interactively. A private Git context map selects them with directory-specific `includeIf "gitdir:..."` rules; host role supplies no identity default. Set `user.useConfigOnly = true` so an unclassified repository fails to commit instead of guessing an identity. Classify repositories outside the normal trees through an explicit repository-local include. Standard linked worktrees normally retain the identity of their main repository because their Git metadata remains below its `.git/worktrees` directory; test tool-created layouts such as the `work` CLI before relying on this.
+Keep author name and email in private personal/work identity files restored from the corresponding approved authority or created interactively. A private Git context map selects them with directory-specific `includeIf "gitdir:..."` rules; host identity supplies no Git identity default. Set `user.useConfigOnly = true` so an unclassified repository fails to commit instead of guessing an identity. Classify repositories outside the normal trees through an explicit repository-local include. Standard linked worktrees normally retain the identity of their main repository because their Git metadata remains below its `.git/worktrees` directory; test tool-created layouts such as the `work` CLI before relying on this.
 
 Do not enable signing until the backup key exists, both keys are registered, clean-machine recovery has been tested, and the active private Git include selects the intended identity and signer.
 
@@ -641,7 +635,7 @@ Routine activation is non-destructive and does not repeat these gates.
 
 The VM envelope—CPU, memory, firmware, disk, networking, and hypervisor definition—should become declarative where practical, but that is deferred from the first bootstrapping work. Manual VM creation is acceptable initially.
 
-The test role is **`egghead`**, reflecting an experimental/test environment. `shakedown` was rejected because it is not a One Piece reference.
+Test VMs select their features explicitly and receive no application credentials by default.
 
 ## Activation and rollback
 
@@ -681,6 +675,7 @@ Require green CI before merging to `main`.
 - Evaluate every host on every pull request.
 - Run Nix formatting and linting.
 - Check that every required UX action has an adapter implementation.
+- Run feature-owned checks against every applicable host, not one representative per system.
 - Run native validators such as Ghostty configuration validation.
 - Exercise native configuration startup where static validation is insufficient.
 - Build `x86_64-linux` NixOS on a Linux runner.

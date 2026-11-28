@@ -4,28 +4,28 @@ Water Seven describes one mixed-ownership workstation fleet and the authorities 
 
 ## Language
 
-**Host role**:
-The primary usage context that supplies a workstation's default applications and configuration. It is neither the device owner nor a credential-security boundary.
-_Avoid_: Device owner, credential authority
+**Host**:
+A named machine with explicit hardware facts and feature selections. Host identity does not select an application account or work/personal context.
+_Avoid_: Profile, host role
 
-**Personal role**:
-A host role for personal activity and personally selected application defaults.
-_Avoid_: Private role
+**Feature**:
+A cohesive configuration concern with its platform implementations and colocated checks. Hosts compose features directly.
+_Avoid_: Work/personal profile
 
-**Work role**:
-A host role for company activity whose software and credential handling remain subject to company policy.
-_Avoid_: Company ownership, credential authority
+**Application context**:
+An application's own account or work/personal selection, such as browser profiles, shell hooks, or Git includes. It is not machine-wide state.
+_Avoid_: Host profile
 
 **Device owner**:
 The person or organization with authority over a physical workstation's firmware, operating system, disk recovery, and lifecycle. Ownership constrains configuration even when the device is not centrally managed.
-_Avoid_: Host role, MDM status
+_Avoid_: Host identity, MDM status
 
 **Credential authority**:
 The system or owner that issues, validates, and revokes a credential; copying a value into local storage does not transfer its authority.
 _Avoid_: Secret store, source, vault
 
 **Revocation domain**:
-The set of credentials and access paths that must be reviewed together after one loss, compromise, or ownership change. It follows credential purpose and authority rather than workstation role.
+The set of credentials and access paths that must be reviewed together after one loss, compromise, or ownership change. It follows credential purpose and authority rather than host identity.
 _Avoid_: Personal/work boundary, host boundary
 
 **Declarative secret**:

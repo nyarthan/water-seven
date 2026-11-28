@@ -3,7 +3,7 @@ let
   username = config.waterSeven.username;
 in
 {
-  flake.modules.darwin.platform-darwin = {
+  modules.darwin.macos-defaults = {
     system.defaults = {
       ActivityMonitor = {
         OpenMainWindow = true;

@@ -1,5 +1,9 @@
 # Dendritic Nix architecture for Water Seven
 
+> Historical research: the flake-parts and profile recommendations below were
+> superseded by [the Tack-based architecture](../architecture.md). Feature-oriented
+> deferred modules remain; hosts now select features directly.
+
 ## Executive summary
 
 Water Seven should use the **small, literal form of the Dendritic pattern**:

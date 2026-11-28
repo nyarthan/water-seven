@@ -2,7 +2,7 @@
 
 Use this checklist only after [the application and service migration](baratie-app-migration.md) has prepared `baratie` for Water Seven activation and the replacement or retirement decisions have been verified. The paths below were inventoried from metadata only; none of the unmanaged executables need to be run to complete the inventory.
 
-## Verify the personal-role replacements
+## Verify the host's replacements
 
 After activation, start a new login shell and confirm that Linearis and Pi resolve through the Home Manager generation rather than `~/.npm-packages/bin`:
 
@@ -13,11 +13,11 @@ linearis --version
 pi --version
 ```
 
-Water Seven declares Linearis and Pi for the personal role. Pi and OpenCode come from the shared unstable Nixpkgs input. Their mutable authentication and user state remain outside the Nix store; in particular, `~/.linearis/token` must not enter public configuration.
+Water Seven declares Linearis and Pi on `baratie`. Pi and OpenCode come from the shared unstable Nixpkgs input. Their mutable authentication and user state remain outside the Nix store; in particular, `~/.linearis/token` must not enter public configuration.
 
 ## Retire work-only tools from `baratie`
 
-BWS, Claude Code, and the other work-only tools belong on `striker`, not `baratie`. OpenCode is declared for both roles. Headroom and TokenTracker are retired from both roles and need no replacement. The owner explicitly waived a `striker` continuity gate for first `baratie` activation and accepted that the old commands stop resolving there. This does not authorize deleting credential or application state; review that state separately under company policy.
+BWS, Claude Code, and the other work-only tools belong on `striker`, not `baratie`. OpenCode is declared for both physical hosts. Headroom and TokenTracker are retired from both physical hosts and need no replacement. The owner explicitly waived a `striker` continuity gate for first `baratie` activation and accepted that the old commands stop resolving there. This does not authorize deleting credential or application state; review that state separately under company policy.
 
 Do not add `~/.npm-packages/bin` or `~/.local/bin` to the managed `PATH` on either host.
 
@@ -25,8 +25,8 @@ Do not add `~/.npm-packages/bin` or `~/.local/bin` to the managed `PATH` on eith
 
 Once the relevant checks pass:
 
-- Remove the global npm installs of `linearis` and `@earendil-works/pi-coding-agent` from `baratie`; their personal-role replacements are Nix-owned. Preserve `~/.linearis/token`.
-- Remove the global npm install of `@anthropic-ai/claude-code` after its work-role replacement is verified on `striker` and its local use on `baratie` is retired.
+- Remove the global npm installs of `linearis` and `@earendil-works/pi-coding-agent` from `baratie`; their host-declared replacements are Nix-owned. Preserve `~/.linearis/token`.
+- Remove the global npm install of `@anthropic-ai/claude-code` after its replacement is verified on `striker` and its local use on `baratie` is retired.
 - Remove the global npm install of `opencode-ai` after verifying the Nix-owned OpenCode replacement on `baratie`.
 - Remove the retired global npm install of `tokentracker-cli`; no replacement is required.
 - Remove the rejected global npm installs `ccstatusline` and `eas-cli`.
@@ -40,7 +40,7 @@ Preserve application data and configuration while removing executable installati
 
 ## Completed pre-activation cleanup
 
-The standalone `nixd` Nix profile entry was removed after a headless test confirmed that Water Seven Neovim attaches its bundled `nil` server to this flake. The still-active Tendril Neovim independently bundles its own `nixd`, so removing the redundant profile entry did not interrupt the current editor.
+The standalone `nixd` Nix profile entry was removed after a headless test confirmed that Water Seven Neovim attaches its bundled `nil` server to this repository. The still-active Tendril Neovim independently bundles its own `nixd`, so removing the redundant profile entry did not interrupt the current editor.
 
 The rejected global npm packages `ccstatusline` and `eas-cli` and the dangling `~/.local/bin/awslocal{,.bat}` links were also removed. No application or credential state was deleted.
 

@@ -3,7 +3,7 @@ let
   projectsDirectory = config.waterSeven.projectsDirectory;
 in
 {
-  flake.modules.homeManager.shared-workstation =
+  modules.homeManager.neovim =
     { config, pkgs, ... }:
     let
       checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";

@@ -25,7 +25,7 @@ in
   };
 
   config = {
-    flake.modules.nixos.shared-workstation = packagePolicy;
-    flake.modules.darwin.shared-workstation = packagePolicy;
+    modules.nixos.package-policy = packagePolicy;
+    modules.darwin.package-policy = packagePolicy;
   };
 }

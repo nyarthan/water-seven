@@ -1,0 +1,32 @@
+# Tack owns dependency revisions. Keep stable as the default package universe.
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-26.05"
+
+[inputs.nixpkgs-unstable]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+
+[inputs.import-tree]
+url = "git+https://github.com/denful/import-tree.git?ref=main"
+
+[inputs.home-manager]
+url = "github:nix-community/home-manager/release-26.05"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.nix-darwin]
+url = "github:nix-darwin/nix-darwin/nix-darwin-26.05"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.nix-homebrew]
+url = "github:zhaofengli/nix-homebrew"
+
+[inputs.disko]
+url = "github:nix-community/disko"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.sops-nix]
+url = "github:Mic92/sops-nix"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.workmux]
+url = "github:raine/workmux/v0.1.282"
+follows = { nixpkgs = "nixpkgs-unstable" }

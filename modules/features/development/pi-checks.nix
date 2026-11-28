@@ -1,0 +1,123 @@
+{ lib, ... }:
+{
+  perSystem =
+    {
+      pkgs,
+      forHosts,
+      ...
+    }:
+    {
+      checks = forHosts "pi" (
+        {
+          name,
+          home,
+          ...
+        }:
+        let
+          source = lib.cleanSourceWith {
+            src = ../../../native/pi;
+            filter = path: type: lib.cleanSourceFilter path type && baseNameOf path != "node_modules";
+          };
+          piSettings = home.home.file.".pi/agent/settings.json".source;
+          piKeybindings = home.home.file.".pi/agent/keybindings.json".source;
+          piMcp = lib.attrByPath [ ".pi/agent/mcp.json" "source" ] null home.home.file;
+          piExtensions = home.home.file.".pi/agent/extensions".source;
+          piNodeModules = home.home.file.".pi/agent/node_modules".source;
+          piThemes = home.home.file.".pi/agent/themes".source;
+          piPackage = lib.findFirst (
+            package: (package.meta.mainProgram or null) == "pi"
+          ) null home.home.packages;
+          piManifest = builtins.fromJSON (builtins.readFile ../../../native/pi/package.json);
+          pinnedPiDependencies = lib.filterAttrs (name: _: lib.hasPrefix "@earendil-works/pi-" name);
+          pinnedPiDependencyVersions =
+            lib.attrValues (pinnedPiDependencies (piManifest.dependencies or { }))
+            ++ lib.attrValues (pinnedPiDependencies (piManifest.devDependencies or { }));
+          mcpServerNames = lib.attrNames home.waterSeven.pi.mcpServers;
+        in
+        assert lib.assertMsg (
+          pinnedPiDependencyVersions != [ ]
+          && lib.all (version: version == piPackage.version) pinnedPiDependencyVersions
+        ) "Pi resource dependencies must match pi-coding-agent ${piPackage.version}";
+        assert lib.assertMsg (
+          piPackage != null && lib.versionAtLeast (piPackage.version or "0") "1.4.0"
+        ) "Shared workstations must provide Pi 1.4.0 or newer";
+        assert lib.assertMsg (
+          mcpServerNames == (
+            if name == "baratie" then
+              [
+                "atlassian"
+                "github"
+                "kibana"
+                "linear"
+                "sonarqube"
+              ]
+            else if name == "striker" then
+              [ "github" ]
+            else
+              [ ]
+          )
+        ) "Pi MCP servers must match explicit host selections without exposing credentials to test hosts";
+        assert lib.assertMsg (lib.all (
+          package: lib.getName package != "twg"
+        ) home.home.packages) "Atlassian MCP must replace the retired TWG package";
+
+        assert lib.assertMsg (
+          home.home.file ? ".pi/agent/settings.json"
+          && home.home.file ? ".pi/agent/extensions"
+          && home.home.file ? ".pi/agent/node_modules"
+          && ((home.home.file ? ".pi/agent/mcp.json") == (mcpServerNames != [ ]))
+        ) "Pi must deploy its resources and only declare MCP configuration on opted-in hosts";
+
+        pkgs.runCommand "water-seven-pi-${name}"
+          {
+            nativeBuildInputs = [
+              pkgs.jq
+              pkgs.nodejs_24
+              piPackage
+            ];
+            inherit source;
+          }
+          ''
+            test "$(jq -r .lastChangelogVersion ${piSettings})" = "${piPackage.version}"
+            test "$(jq -r .theme ${piSettings})" = vesper
+            test "$(jq -r '."$schema"' ${piSettings})" = https://pi.dev/schemas/settings.schema.json
+            test "$(jq -r '."$schema"' ${piKeybindings})" = https://pi.dev/schemas/keybindings.schema.json
+            test "$(jq -r '."$schema"' ${piThemes}/vesper.json)" = https://pi.dev/schemas/theme.schema.json
+            jq -e '.defaultProvider == "openai-codex" and .defaultModel == "gpt-6.1-sol"' ${piSettings} >/dev/null
+            jq -e '.enabledModels == ["openai-codex/gpt-6-astra", "openai-codex/gpt-6.1-sol", "openai-codex/gpt-6.1-terra", "openai-codex-work/gpt-6-astra", "openai-codex-work/gpt-6.1-sol", "openai-codex-work/gpt-6.1-terra"]' ${piSettings} >/dev/null
+            jq -e '.packages == ["node_modules/@ff-labs/pi-fff"]' ${piSettings} >/dev/null
+            jq -e '.defaultTools == ["+codemode", "+tool_search"]' ${piSettings} >/dev/null
+            jq -e '.codemode == {"inlineBudget": 1500, "mode": "on"}' ${piSettings} >/dev/null
+            ${lib.optionalString (piMcp != null) ''
+              jq -e '.mcpServers | type == "object" and length > 0' ${piMcp} >/dev/null
+              jq -e '[.mcpServers[].exposure] | all(. == "codemode")' ${piMcp} >/dev/null
+              jq -e --arg authorization "!printf 'Bearer '; /usr/bin/security find-generic-password -s water-seven.sonarqube -w" '.mcpServers.sonarqube? | if . == null then true else .headers.Authorization == $authorization and (has("oauth") | not) end' ${piMcp} >/dev/null
+            ''}
+            grep -F 'from "effect"' ${piExtensions}/ask-user-question.ts
+            grep -F 'pi.registerProvider(createCodexProvider("work", providerOptions))' ${piExtensions}/codex-accounts.ts
+            test -f ${piNodeModules}/effect/package.json
+            test "$(jq -r .version ${piNodeModules}/@ff-labs/pi-fff/package.json)" = 0.11.0
+            test -f ${piNodeModules}/@ff-labs/pi-fff/src/index.ts
+
+            node --test \
+              "${piExtensions}/codex-accounts.test.mjs" \
+              "$source/extensions/workmux-status.test.mjs"
+            export HOME="$TMPDIR/home"
+            export XDG_CONFIG_HOME="$HOME/.config"
+            mkdir -p "$HOME/.pi/agent"
+            ln -s ${piExtensions} "$HOME/.pi/agent/extensions"
+            ln -s ${piKeybindings} "$HOME/.pi/agent/keybindings.json"
+            ln -s ${piNodeModules} "$HOME/.pi/agent/node_modules"
+            ln -s ${piThemes} "$HOME/.pi/agent/themes"
+            cp ${piSettings} "$HOME/.pi/agent/settings.json"
+            PI_OFFLINE=1 pi --help | grep -F -- '--codex-fast'
+            PI_OFFLINE=1 pi --help | grep -F -- '--fff-mode'
+            printf '%s\n' '{"type":"get_state"}' \
+              | PI_OFFLINE=1 pi --mode rpc --no-session \
+              | grep -F '"success":true'
+
+            touch "$out"
+          ''
+      );
+    };
+}

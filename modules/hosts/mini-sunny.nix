@@ -1,30 +1,46 @@
 { config, ... }:
 let
-  modules = config.flake.modules;
+  inherit (config) modules;
 in
 {
   waterSeven.hosts.mini-sunny = {
     platform = "darwin";
     system = "aarch64-darwin";
-    role = "egghead";
     deploymentReady = true;
 
-    os.imports = [
-      modules.darwin.shared-workstation
-      modules.darwin.role-egghead
-      modules.darwin.platform-darwin
-      modules.darwin.host-mini-sunny
+    os.imports = with modules.darwin; [
+      account
+      package-policy
+      nix
+      bootstrap
+      bitwarden
+      browser
+      darwin
+      ghostty-darwin
+      aerospace
+      macos-defaults
+      git
+      host-mini-sunny
     ];
 
-    home.imports = [
-      modules.homeManager.shared-workstation
-      modules.homeManager.role-egghead
-      modules.homeManager.platform-darwin
-      modules.homeManager.host-mini-sunny
+    home.imports = with modules.homeManager; [
+      account
+      bitwarden
+      bash
+      tmux
+      ghostty
+      neovim
+      git
+      workmux
+      agents
+      pi
+      darwin
+      ghostty-darwin
+      aerospace
     ];
   };
 
-  flake.modules.darwin.host-mini-sunny = {
+  modules.darwin.host-mini-sunny = {
     networking = {
       computerName = "mini-sunny";
       hostName = "mini-sunny";
@@ -34,5 +50,4 @@ in
     system.stateVersion = 6;
   };
 
-  flake.modules.homeManager.host-mini-sunny = { };
 }

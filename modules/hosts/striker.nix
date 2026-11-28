@@ -1,30 +1,48 @@
 { config, inputs, ... }:
 let
-  modules = config.flake.modules;
+  inherit (config) modules;
 in
 {
   waterSeven.hosts.striker = {
     platform = "nixos";
     system = "x86_64-linux";
-    role = "work";
     deploymentReady = true;
 
-    os.imports = [
-      modules.nixos.shared-workstation
-      modules.nixos.role-work
-      modules.nixos.platform-nixos
-      modules.nixos.host-striker
+    os.imports = with modules.nixos; [
+      account
+      package-policy
+      nix
+      bootstrap
+      bitwarden
+      browser
+      nixos
+      ghostty-linux
+      hyprland
+      host-striker
     ];
 
-    home.imports = [
-      modules.homeManager.shared-workstation
-      modules.homeManager.role-work
-      modules.homeManager.platform-nixos
-      modules.homeManager.host-striker
+    home.imports = with modules.homeManager; [
+      account
+      bitwarden
+      bash
+      tmux
+      ghostty
+      neovim
+      git
+      workmux
+      agents
+      pi
+      nixos
+      ghostty-linux
+      hyprland
+      browser
+      striker-tools
+      media
+      pi-github
     ];
   };
 
-  flake.modules.nixos.host-striker =
+  modules.nixos.host-striker =
     { config, lib, ... }:
     {
       imports = [ inputs.disko.nixosModules.disko ];
@@ -115,5 +133,4 @@ in
       };
     };
 
-  flake.modules.homeManager.host-striker = { };
 }

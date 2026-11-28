@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.shared-workstation = {
+  modules.homeManager.git = {
     programs = {
       delta = {
         enable = true;
@@ -66,7 +66,7 @@
     };
   };
 
-  flake.modules.darwin.shared-workstation = {
+  modules.darwin.git = {
     waterSeven.bootstrap.followUpSteps = [
       "Git: copy ~/.config/git/identity.example to ~/.config/git/identity and set the private identity."
     ];

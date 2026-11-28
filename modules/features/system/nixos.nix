@@ -3,7 +3,7 @@ let
   username = config.waterSeven.username;
 in
 {
-  flake.modules.nixos.platform-nixos = {
+  modules.nixos.nixos = {
     networking = {
       firewall.enable = true;
       networkmanager.enable = true;
@@ -31,7 +31,7 @@ in
     security.sudo.wheelNeedsPassword = true;
   };
 
-  flake.modules.homeManager.platform-nixos = {
+  modules.homeManager.nixos = {
     home.homeDirectory = "/home/${username}";
     xdg.enable = true;
   };

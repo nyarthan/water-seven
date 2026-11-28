@@ -2,49 +2,55 @@
 
 Declarative workstation configuration for a mixed-ownership fleet:
 
-- `mini-merry` — `aarch64-linux` NixOS VM, `egghead` role
-- `mini-sunny` — `aarch64-darwin` macOS VM, `egghead` role
+- `mini-merry` — `aarch64-linux` NixOS test VM
+- `mini-sunny` — `aarch64-darwin` macOS test VM
 - `baratie` — `aarch64-darwin` personal notebook
-- `striker` — `x86_64-linux` company-owned work notebook
+- `striker` — `x86_64-linux` company-owned notebook
 
-See [DESIGN.md](DESIGN.md) for the system design and
-[the Dendritic architecture research](docs/research/dendritic-nix-architecture.md)
-for the repository structure.
+See [DESIGN.md](DESIGN.md) for intended behavior and
+[docs/architecture.md](docs/architecture.md) for composition and checks.
 
 ## Repository architecture
 
-`flake.nix` evaluates every Nix file under `modules/` as a top-level
-flake-parts module. Feature files contribute NixOS, nix-darwin, and Home
-Manager modules to the shared, role, platform, and host profiles. The fleet
-module is the sole place that turns those profiles into machine
-configurations.
+Tack owns dependency declarations and locks in `.tack/`. `default.nix`
+evaluates the feature-oriented Nix module tree. Each host directly selects
+NixOS/nix-darwin and integrated Home Manager features; there are no machine-wide
+work/personal profiles. Applications own their account and context switching.
 
-Non-flake modules, native application configuration, package expressions, and
-test fixtures must live outside `modules/`.
+Feature checks live beside their configuration and run against every applicable
+host. Central checks cover only repository-wide concerns.
 
 ## Agent configuration
 
 Harness-neutral policy, skills, and context live under [`native/agents/`](native/agents/).
-Pi-specific settings, extensions, and themes live under
-[`native/pi/`](native/pi/). Home Manager deploys both collections while leaving
-credentials, sessions, trust decisions, and caches under their runtime owners.
+Pi-specific settings, extensions, and themes live under [`native/pi/`](native/pi/).
+Home Manager deploys both collections while leaving credentials, sessions,
+trust decisions, and caches under their runtime owners.
 
 ## Development
 
 ```console
-nix fmt
-nix flake check --all-systems --no-build
-nix build .#checks.aarch64-darwin.host-baratie
-nix build .#checks.aarch64-darwin.host-mini-sunny
-nix develop
+nix-shell
+treefmt
+scripts/check.sh
+nix-build -A checks.host-baratie --no-out-link
+nix-build -A checks.host-mini-sunny --no-out-link
+tack look
+tack update <input>
 ```
 
-Host builds must run on a compatible native runner or builder. Use the guided
-bootstrap app for activation:
+`scripts/check.sh` evaluates every host and check on all supported systems,
+then builds non-host checks on the current system. Use `--eval-only` to skip
+builds. Host builds require a compatible native runner or builder.
+
+There is no root flake or flake lock. The pinned Tack 1.0.1 resolver still
+requires Nix's `flakes` experimental feature for its GitHub `fetchTree` calls;
+Water Seven and `install` enable it. Dependencies may themselves be flakes.
+
+For activation, use a clean checkout and the guided bootstrap:
 
 ```console
-nix run .#bootstrap -- <host>
+"$(nix-build -A packages.bootstrap --no-out-link)/bin/bootstrap" <host>
 ```
 
-See [`docs/bootstrap/`](docs/bootstrap/) for platform-specific preparation and
-validation.
+See [`docs/bootstrap/`](docs/bootstrap/) for platform-specific preparation.

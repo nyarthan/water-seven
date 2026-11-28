@@ -2,7 +2,7 @@
 
 Pi-specific configuration lives here; shared agent policy, skills, and context live in [`../agents/`](../agents/).
 
-Home Manager deploys `settings.json`, `keybindings.json`, `extensions/`, and `themes/` from this directory into `~/.pi/agent`. It generates the role-scoped `mcp.json` from [`modules/features/development/pi.nix`](../../modules/features/development/pi.nix) and deploys the shared global policy as `AGENTS.md`. These resources are declarative and read-only after activation. Change them in Water Seven and rebuild rather than saving persistent changes through Pi's interactive configuration screens.
+Home Manager deploys `settings.json`, `keybindings.json`, `extensions/`, and `themes/` from this directory into `~/.pi/agent`. It generates the host-selected `mcp.json` from [`modules/features/development/pi.nix`](../../modules/features/development/pi.nix) and deploys the shared global policy as `AGENTS.md`. These resources are declarative and read-only after activation. Change them in Water Seven and rebuild rather than saving persistent changes through Pi's interactive configuration screens.
 
 Pi continues to own mutable runtime state such as authentication, MCP OAuth tokens, sessions, project trust decisions, model metadata, caches, and package downloads.
 
@@ -23,7 +23,7 @@ The footer includes `[personal]` or `[work]` beside Codex models so the active s
 
 Codemode and `tool_search` are enabled together. Built-in tools remain available as ordinary tool calls, while MCP tools use `codemode` exposure: they add only a one-line server summary to the prompt and are reached either from a codemode script or by loading a matching direct tool through `tool_search`. Codemode output should filter or aggregate large MCP responses before returning them to the model.
 
-Personal hosts receive the first-party Atlassian, GitHub, and Linear servers. Work hosts receive GitHub only, and credential-free test hosts receive none. Atlassian and Linear authenticate with Pi's OAuth flow:
+`baratie` receives Atlassian, GitHub, Kibana, Linear, and SonarQube servers. `striker` receives GitHub only, and credential-free test VMs receive none. Atlassian and Linear authenticate with Pi's OAuth flow:
 
 ```console
 pi mcp login atlassian

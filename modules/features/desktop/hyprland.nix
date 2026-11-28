@@ -4,7 +4,7 @@ let
   checkout = "/home/${username}/${config.waterSeven.projectsDirectory}/water-seven";
 in
 {
-  flake.modules.nixos.platform-nixos =
+  modules.nixos.hyprland =
     { pkgs, ... }:
     let
       session = pkgs.writeShellApplication {
@@ -68,7 +68,7 @@ in
       ];
     };
 
-  flake.modules.homeManager.platform-nixos = { config, pkgs, ... }: {
+  modules.homeManager.hyprland = { config, pkgs, ... }: {
     services.hypridle = {
       enable = true;
       settings = {

@@ -40,7 +40,8 @@ mkdir -p /root/Projects
 nix-shell -p git --run \
   'git clone https://github.com/nyarthan/water-seven.git /root/Projects/water-seven'
 cd /root/Projects/water-seven
-nix --extra-experimental-features 'nix-command flakes' run .#bootstrap -- mini-merry
+export NIX_CONFIG="extra-experimental-features = nix-command flakes"
+"$(nix-build -A packages.bootstrap --no-out-link)/bin/bootstrap" mini-merry
 ```
 
 The bootstrap command displays the disk summary, requires typing
@@ -62,7 +63,7 @@ ip address
 From `baratie`, in a clean Water Seven checkout:
 
 ```console
-nix run .#bootstrap -- mini-merry --target root@<installer-address>
+"$(nix-build -A packages.bootstrap --no-out-link)/bin/bootstrap" mini-merry --target root@<installer-address>
 ```
 
 Before rebooting, bootstrap leaves the installer environment running long

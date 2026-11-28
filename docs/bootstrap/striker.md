@@ -31,7 +31,7 @@ In the installer as root:
 git clone https://github.com/nyarthan/water-seven.git /root/Projects/water-seven
 cd /root/Projects/water-seven
 export NIX_CONFIG="experimental-features = nix-command flakes"
-nix run .#bootstrap -- striker
+"$(nix-build -A packages.bootstrap --no-out-link)/bin/bootstrap" striker
 ```
 
 The replacement hardware configuration has built successfully on the target notebook and bootstrap is enabled. Bootstrap performs another complete host build before asking for erasure approval. Check that its disk report identifies `/dev/nvme0n1` as the 1 TB Samsung NVMe device. To authorize destruction, type `striker` exactly, then enter a new LUKS passphrase twice. Later, set the independent login password for `jannis`.
@@ -49,7 +49,7 @@ Remove the USB drive and reboot. Then verify:
 5. Ghostty, tmux, Neovim, audio, brightness controls, keyboard backlight, touchpad, and Wi-Fi work.
 6. `nvidia-smi` detects the RTX 5070 and `nvidia-offload` can run a graphical program.
 7. `systemctl --failed` reports no failed units.
-8. `mole --version` reports the work-role Linux package version without requiring Homebrew.
+8. `mole --version` reports its declared Linux package version without requiring Homebrew.
 
 These first-boot checks are pending for the replacement hardware. Bluetooth and suspend/resume testing may follow after the core checks.
 

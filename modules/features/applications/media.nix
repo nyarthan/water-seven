@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  flake.modules.homeManager.role-work = { pkgs, ... }: {
+  modules.homeManager.media = { pkgs, ... }: {
     home.packages =
       (with pkgs; [
         obsidian
