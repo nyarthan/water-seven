@@ -11,6 +11,12 @@
         "eimadpbcbfnmbkopoojfekhnkhdbieeh"
         # Browse (pairing remains explicit, per browser profile)
         "mfnicocicmmlkpjnaffgihfjhdgjkdjg"
+        # React Developer Tools
+        "fmkadmapgofadopljbjfkapdkoienihi"
+        # Material Icons for GitHub
+        "bggfcpfjbdkhfhfmkjpbhnkhnpjjeomc"
+        # Refined GitHub
+        "hlepfoohegkhhmjieoechaddaejaokhf"
       ];
       recommendedPolicies = {
         DefaultBrowserSettingEnabled = true;

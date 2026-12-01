@@ -40,6 +40,9 @@
           "nngceckbapebfimnlniiiahkandclblb"
           "eimadpbcbfnmbkopoojfekhnkhdbieeh"
           "mfnicocicmmlkpjnaffgihfjhdgjkdjg"
+          "fmkadmapgofadopljbjfkapdkoienihi"
+          "bggfcpfjbdkhfhfmkjpbhnkhnpjjeomc"
+          "hlepfoohegkhhmjieoechaddaejaokhf"
         ];
 
       in
