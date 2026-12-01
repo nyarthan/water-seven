@@ -39,6 +39,10 @@
           && lib.all (version: version == piPackage.version) pinnedPiDependencyVersions
         ) "Pi resource dependencies must match pi-coding-agent ${piPackage.version}";
         assert lib.assertMsg (
+          builtins.match "github:nicobailon/pi-subagents#[0-9a-f]{40}" piManifest.dependencies.pi-subagents
+          != null
+        ) "Unreleased pi-subagents must be pinned to an immutable upstream commit";
+        assert lib.assertMsg (
           piPackage != null && lib.versionAtLeast (piPackage.version or "0") "1.4.0"
         ) "Shared workstations must provide Pi 1.4.0 or newer";
         assert lib.assertMsg (
@@ -98,8 +102,8 @@
             test -f ${piNodeModules}/effect/package.json
             test "$(jq -r .version ${piNodeModules}/@ff-labs/pi-fff/package.json)" = 0.11.0
             test -f ${piNodeModules}/@ff-labs/pi-fff/src/index.ts
-            test "$(jq -r .version ${piNodeModules}/pi-subagents/package.json)" = ${piManifest.dependencies.pi-subagents}
-            test -f ${piNodeModules}/pi-subagents/bundle/index.js
+            jq -e '.pi.extensions == ["./index.ts"]' ${piNodeModules}/pi-subagents/package.json >/dev/null
+            test -f ${piNodeModules}/pi-subagents/index.ts
 
             node --test \
               "${piExtensions}/codex-accounts.test.mjs" \

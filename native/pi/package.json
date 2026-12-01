@@ -11,7 +11,7 @@
     "@earendil-works/pi-ai": "1.7.0",
     "@ff-labs/pi-fff": "0.11.0",
     "effect": "4.1.7",
-    "pi-subagents": "0.90.0"
+    "pi-subagents": "github:nicobailon/pi-subagents#bee7e4b9e30f787282a0a95d39ea52ba4464bc4c"
   },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "1.7.0",

@@ -14,7 +14,9 @@ Outside Rex, it runs no command and adds no context. Missing, failing, or unresp
 
 ## Subagents
 
-[`pi-subagents`](https://github.com/nicobailon/pi-subagents) is pinned in `package.json` and loaded from the Nix-packaged `node_modules` tree, alongside `pi-fff`. It includes built-in agents and workflow prompts; no separate `pi install` is needed.
+[`pi-subagents`](https://github.com/nicobailon/pi-subagents) is pinned in `package.json` to upstream commit [`bee7e4b`](https://github.com/nicobailon/pi-subagents/commit/bee7e4b9e30f787282a0a95d39ea52ba4464bc4c) for its unreleased codemode support. It is loaded from the Nix-packaged `node_modules` tree alongside `pi-fff`; no separate `pi install` is needed. Return to a pinned npm release once that support is published.
+
+The new `subagent` tool is callable directly or through `tools.subagent(...)` in codemode. Its first call returns the guide; `subagents_enable` and the old bundled `pi-subagents` skill are gone. Codemode launches run asynchronously, and blocking waits or operations requiring interactive confirmation must be called directly.
 
 After rebuilding and restarting Pi, ask “Use reviewer to review this diff” or run `/subagents-doctor` to check the setup. Delegation uses additional model requests. Subagent configuration and run state remain mutable Pi runtime state, not declarative resources.
 
