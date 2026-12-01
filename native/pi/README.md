@@ -37,7 +37,7 @@ The footer includes `[personal]` or `[work]` beside Codex models so the active s
 
 Codemode and `tool_search` are enabled together. Built-in tools remain available as ordinary tool calls, while MCP tools use `codemode` exposure: they add only a one-line server summary to the prompt and are reached either from a codemode script or by loading a matching direct tool through `tool_search`. Codemode output should filter or aggregate large MCP responses before returning them to the model.
 
-`baratie` receives Atlassian, GitHub, Kibana, Linear, and SonarQube servers. `striker` receives GitHub only, and credential-free test VMs receive none. Atlassian and Linear authenticate with Pi's OAuth flow:
+`baratie` receives Atlassian, Browse, GitHub, Kibana, Linear, SonarQube, and TinyFish servers. `striker` receives Browse, GitHub, and TinyFish. Credential-free test VMs receive no MCP servers. Atlassian and Linear authenticate with Pi's OAuth flow:
 
 ```console
 pi mcp login atlassian
@@ -45,6 +45,24 @@ pi mcp login linear
 ```
 
 GitHub uses the active `gh` login as a credential broker. Water Seven retains `gh` for that purpose and as a manual fallback, but agent GitHub API work should normally use the MCP server. Run `pi mcp list` after authentication to verify connections without putting credentials in declarative configuration.
+
+### Browser, search, and fetch
+
+The `pi-web` feature installs [Browse](https://github.com/anomalyco/browse) **0.1.5** from checksum-pinned upstream native packages. Its Nix wrapper disables automatic CLI updates and selects plain MCP tools, which compose with Pi's codemode without another JavaScript execution layer. Upstream still checks for releases; updating the CLI belongs to Nix. The browser extension updates through the Chrome Web Store.
+
+Browse uses the normal cookies and logins of the browser profile you pair; no incognito mode or separate automation profile is configured. Helium's managed extension policy includes Browse. On macOS, reapprove the updated `/etc/water-seven/profiles/helium-extension-policy.mobileconfig` using the existing Helium policy setup, then restart Helium. The extension's presence does not pair any profile automatically.
+
+After activation:
+
+1. Run `browse pair`. In the desired Helium profile, open **Extensions → Browse → Options → advanced → Pairing code**, enter the printed code, and connect. Pair only the profiles agents should use. `browse pair --list` verifies pairing.
+2. Run `pi mcp login tinyfish` and complete TinyFish's browser sign-in. Pi owns the OAuth tokens in its mutable MCP authentication state; no API key or token goes into Nix.
+3. Restart Pi and run `pi mcp list` to verify both connections.
+
+Do not run `browse install`, `browse uninstall`, or a global npm installer: Water Seven owns the executable, extension policy, and MCP configuration. Pairing keys, tab state, and extension preferences remain mutable Browse state.
+
+[TinyFish](https://docs.tinyfish.ai/mcp-integration) exposes only `search` and `fetch_content`. All other tools, including future additions, are hidden from Pi's MCP interface; this is not an account-level authorization boundary. Search finds URLs, while fetch extracts full page content. Queries and fetched URLs go to TinyFish, and account limits and billing still apply. Use Browse when interaction or existing browser authentication is needed.
+
+The host checks exercise the deployed Pi SDK and real Browse MCP catalog against isolated runtime directories. TinyFish search/fetch use a loopback fixture; tests verify that other tools cannot be discovered or called, without touching personal browser profiles, using real credentials, or making paid model requests.
 
 ### SonarQube token on macOS
 

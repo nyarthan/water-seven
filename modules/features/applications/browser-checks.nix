@@ -39,6 +39,7 @@
         heliumExtensions = [
           "nngceckbapebfimnlniiiahkandclblb"
           "eimadpbcbfnmbkopoojfekhnkhdbieeh"
+          "mfnicocicmmlkpjnaffgihfjhdgjkdjg"
         ];
 
       in
@@ -89,7 +90,11 @@
 
         }
         ''
-
+          ${lib.optionalString (heliumExtensionProfile != null) ''
+            for extension in ${lib.escapeShellArgs heliumExtensions}; do
+              grep -F "$extension" ${heliumExtensionProfile}
+            done
+          ''}
           touch "$out"
         ''
     );

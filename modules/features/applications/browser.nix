@@ -9,6 +9,8 @@
         "nngceckbapebfimnlniiiahkandclblb"
         # Dark Reader
         "eimadpbcbfnmbkopoojfekhnkhdbieeh"
+        # Browse (pairing remains explicit, per browser profile)
+        "mfnicocicmmlkpjnaffgihfjhdgjkdjg"
       ];
       recommendedPolicies = {
         DefaultBrowserSettingEnabled = true;

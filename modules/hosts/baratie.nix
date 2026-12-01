@@ -38,6 +38,7 @@ in
       workmux
       agents
       pi
+      pi-web
       darwin
       ghostty-darwin
       aerospace

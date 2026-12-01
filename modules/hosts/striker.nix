@@ -32,6 +32,7 @@ in
       workmux
       agents
       pi
+      pi-web
       nixos
       ghostty-linux
       hyprland

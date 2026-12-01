@@ -32,7 +32,15 @@
           pinnedPiDependencyVersions =
             lib.attrValues (pinnedPiDependencies (piManifest.dependencies or { }))
             ++ lib.attrValues (pinnedPiDependencies (piManifest.devDependencies or { }));
-          mcpServerNames = lib.attrNames home.waterSeven.pi.mcpServers;
+          mcpServers = home.waterSeven.pi.mcpServers;
+          mcpServerNames = lib.attrNames mcpServers;
+          browsePackage = lib.findFirst (
+            package: (package.meta.mainProgram or null) == "browse"
+          ) null home.home.packages;
+          hasWebTools = builtins.elem name [
+            "baratie"
+            "striker"
+          ];
         in
         assert lib.assertMsg (
           pinnedPiDependencyVersions != [ ]
@@ -50,17 +58,41 @@
             if name == "baratie" then
               [
                 "atlassian"
+                "browse"
                 "github"
                 "kibana"
                 "linear"
                 "sonarqube"
+                "tinyfish"
               ]
             else if name == "striker" then
-              [ "github" ]
+              [
+                "browse"
+                "github"
+                "tinyfish"
+              ]
             else
               [ ]
           )
         ) "Pi MCP servers must match explicit host selections without exposing credentials to test hosts";
+        assert lib.assertMsg (
+          (browsePackage != null) == hasWebTools
+          && (
+            !hasWebTools
+            || (
+              mcpServers.browse.command == lib.getExe browsePackage
+              && mcpServers.browse.args == [ "mcp" ]
+              && mcpServers.tinyfish.url == "https://agent.tinyfish.ai/mcp"
+              && !(mcpServers.tinyfish ? headers)
+              &&
+                mcpServers.tinyfish.toolExposure == {
+                  "*" = "hidden";
+                  search = "codemode";
+                  fetch_content = "codemode";
+                }
+            )
+          )
+        ) "Pi web tools must use Nix-managed Browse and only expose TinyFish search and fetch";
         assert lib.assertMsg (lib.all (
           package: lib.getName package != "twg"
         ) home.home.packages) "Atlassian MCP must replace the retired TWG package";
@@ -108,6 +140,12 @@
             node --test \
               "${piExtensions}/codex-accounts.test.mjs" \
               "$source/extensions/workmux-status.test.mjs"
+            ${lib.optionalString hasWebTools ''
+              PI_TEST_SDK_MODULE=${piPackage}/lib/node_modules/pi-monorepo/dist/index.js \
+              PI_TEST_MCP_CONFIG=${piMcp} \
+                node --test ${./pi-web.test.mjs}
+              test "$(${lib.getExe browsePackage} --version)" = "${browsePackage.version}"
+            ''}
             export HOME="$TMPDIR/home"
             export XDG_CONFIG_HOME="$HOME/.config"
             mkdir -p "$HOME/.pi/agent"
