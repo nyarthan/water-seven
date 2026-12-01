@@ -4,7 +4,6 @@ import {
   codexProviderForAccount,
   type CodexAccount,
   withCodexFastMode,
-  withCurrentCodexModels,
 } from "./codex-account-routing.js";
 
 export * from "./codex-account-routing.js";
@@ -19,7 +18,7 @@ export function createCodexProvider(
 ): Provider<"openai-codex-responses"> {
   const provider = openaiCodexProvider();
   const id = codexProviderForAccount(account);
-  const models = withCurrentCodexModels(provider.getModels()).map((model) => ({
+  const models = provider.getModels().map((model) => ({
     ...model,
     provider: id,
   }));

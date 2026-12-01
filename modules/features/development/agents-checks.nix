@@ -31,6 +31,7 @@
           }
           ''
             ruby "$source/scripts/check-skills.rb" ${agentSkills}
+            grep -F 'rex __internal skill --feature-session-naming=false' ${agentSkills}/rex/SKILL.md
             cmp ${piAgentPolicy} ${openCodeAgentPolicy}
             grep -Fx '# Global agent policy' ${piAgentPolicy}
             grep -F 'When in doubt, ask for permission' ${piAgentPolicy}

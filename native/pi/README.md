@@ -6,6 +6,18 @@ Home Manager deploys `settings.json`, `keybindings.json`, `extensions/`, and `th
 
 Pi continues to own mutable runtime state such as authentication, MCP OAuth tokens, sessions, project trust decisions, model metadata, caches, and package downloads.
 
+## Rex
+
+The `rex-context` extension adapts Rex's session-start hook for Pi. When `REX_BLOCK` is set, it runs the installed Rex CLI once per session and adds its terminal context to a dedicated system-prompt section. Automatic session naming remains disabled; the shared `rex` skill supplies the full command guide on demand.
+
+Outside Rex, it runs no command and adds no context. Missing, failing, or unresponsive Rex commands are ignored, with a five-second timeout. Context is refreshed on session startup and replacement rather than carried over from a previous terminal.
+
+## Subagents
+
+[`pi-subagents`](https://github.com/nicobailon/pi-subagents) is pinned in `package.json` and loaded from the Nix-packaged `node_modules` tree, alongside `pi-fff`. It includes built-in agents and workflow prompts; no separate `pi install` is needed.
+
+After rebuilding and restarting Pi, ask “Use reviewer to review this diff” or run `/subagents-doctor` to check the setup. Delegation uses additional model requests. Subagent configuration and run state remain mutable Pi runtime state, not declarative resources.
+
 ## OpenAI accounts
 
 The `codex-accounts` extension exposes the built-in `openai-codex` provider as **OpenAI Codex (Personal)** and adds an independent `openai-codex-work` provider as **OpenAI Codex (Work)**. Their OAuth credentials remain separate entries in Pi's mutable `auth.json`.
@@ -43,6 +55,12 @@ Create a token at [SonarCloud → Security](https://sonarcloud.io/account/securi
 - **Password:** the user token
 
 After activating the Nix configuration, run `/reload` in Pi. macOS may ask permission for `/usr/bin/security` to access the item. Replace the item's password when rotating the token; no Nix rebuild is needed for token changes. Never put the token in the repository or Nix store.
+
+## Dependency updates
+
+[`packages/pi-coding-agent.nix`](../../packages/pi-coding-agent.nix) temporarily pins a newer Pi release than the shared Nixpkgs input. Keep the Pi API dependencies in `package.json` at the same version; the host checks enforce this. Remove the override when the shared input catches up, rather than maintaining a separate Pi build recipe.
+
+The Pi 1.7.0 update retains upstream transitive dependency pins by decision, without downstream security overrides. `pnpm audit` currently reports [Zod 4.4.3 memory exhaustion](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) (high) and [cross-spawn 7.0.6 command injection on Windows](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) (critical; Windows is not a Water Seven host platform). Recheck these when updating upstream packages.
 
 ## Development
 

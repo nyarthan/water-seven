@@ -83,9 +83,9 @@
             test "$(jq -r '."$schema"' ${piSettings})" = https://pi.dev/schemas/settings.schema.json
             test "$(jq -r '."$schema"' ${piKeybindings})" = https://pi.dev/schemas/keybindings.schema.json
             test "$(jq -r '."$schema"' ${piThemes}/vesper.json)" = https://pi.dev/schemas/theme.schema.json
-            jq -e '.defaultProvider == "openai-codex" and .defaultModel == "gpt-6.1-sol"' ${piSettings} >/dev/null
-            jq -e '.enabledModels == ["openai-codex/gpt-6-astra", "openai-codex/gpt-6.1-sol", "openai-codex/gpt-6.1-terra", "openai-codex-work/gpt-6-astra", "openai-codex-work/gpt-6.1-sol", "openai-codex-work/gpt-6.1-terra"]' ${piSettings} >/dev/null
-            jq -e '.packages == ["node_modules/@ff-labs/pi-fff"]' ${piSettings} >/dev/null
+            jq -e '.defaultProvider == "openai-codex" and .defaultModel == "gpt-6.2-sol"' ${piSettings} >/dev/null
+            jq -e '.enabledModels == ["openai-codex/gpt-6.2-astra", "openai-codex/gpt-6.2-sol", "openai-codex/gpt-6.1-terra", "openai-codex-work/gpt-6.2-astra", "openai-codex-work/gpt-6.2-sol", "openai-codex-work/gpt-6.1-terra"]' ${piSettings} >/dev/null
+            jq -e '.packages == ["node_modules/@ff-labs/pi-fff", "node_modules/pi-subagents"]' ${piSettings} >/dev/null
             jq -e '.defaultTools == ["+codemode", "+tool_search"]' ${piSettings} >/dev/null
             jq -e '.codemode == {"inlineBudget": 1500, "mode": "on"}' ${piSettings} >/dev/null
             ${lib.optionalString (piMcp != null) ''
@@ -98,6 +98,8 @@
             test -f ${piNodeModules}/effect/package.json
             test "$(jq -r .version ${piNodeModules}/@ff-labs/pi-fff/package.json)" = 0.11.0
             test -f ${piNodeModules}/@ff-labs/pi-fff/src/index.ts
+            test "$(jq -r .version ${piNodeModules}/pi-subagents/package.json)" = ${piManifest.dependencies.pi-subagents}
+            test -f ${piNodeModules}/pi-subagents/bundle/index.js
 
             node --test \
               "${piExtensions}/codex-accounts.test.mjs" \
@@ -115,6 +117,9 @@
             printf '%s\n' '{"type":"get_state"}' \
               | PI_OFFLINE=1 pi --mode rpc --no-session \
               | grep -F '"success":true'
+            printf '%s\n' '{"type":"get_commands"}' \
+              | PI_OFFLINE=1 pi --mode rpc --no-session \
+              | jq -e 'select(.type == "response" and .command == "get_commands" and .success) | .data.commands | any(.name == "subagents-doctor")'
 
             touch "$out"
           ''

@@ -126,375 +126,389 @@ export default function askUserQuestion(pi: ExtensionAPI) {
           }
 
           const result = yield* Effect.promise(() =>
-            ctx.ui.custom<DialogResult>((tui, theme, _keybindings, done) => {
-              const isMulti = questions.length > 1;
-              let currentTab = 0;
-              let inputMode = questions[0]!.options.length === 0;
-              let focused = false;
-              let validationMessage: string | undefined;
-              let cachedWidth: number | undefined;
-              let cachedLines: string[] | undefined;
-              const selectedIndices = questions.map((question) =>
-                question.options.length === 0 ? question.options.length : 0,
-              );
-              const drafts = questions.map(() => "");
-              const answers: Array<Answer | undefined> = questions.map(() => undefined);
-
-              const editorTheme: EditorTheme = {
-                borderColor: (text) => theme.fg("accent", text),
-                selectList: {
-                  selectedPrefix: (text) => theme.fg("accent", text),
-                  selectedText: (text) => theme.fg("accent", text),
-                  description: (text) => theme.fg("muted", text),
-                  scrollInfo: (text) => theme.fg("dim", text),
-                  noMatch: (text) => theme.fg("warning", text),
-                },
-              };
-              const editor = new Editor(tui, editorTheme, { paddingX: 0 });
-
-              const refresh = () => {
-                cachedWidth = undefined;
-                cachedLines = undefined;
-                tui.requestRender();
-              };
-
-              const currentQuestion = () => questions[currentTab]!;
-              const freeFormIndex = () => currentQuestion().options.length;
-              const completedAnswers = () => answers.filter((answer): answer is Answer => !!answer);
-
-              const enterInputMode = (initialText?: string) => {
-                selectedIndices[currentTab] = freeFormIndex();
-                inputMode = true;
-                validationMessage = undefined;
-                editor.focused = focused;
-                const existing = answers[currentTab];
-                const value =
-                  initialText ??
-                  drafts[currentTab] ??
-                  (existing?.suggestionIndex ? "" : (existing?.answer ?? ""));
-                editor.setText(value);
-                refresh();
-              };
-
-              const switchTab = (nextTab: number) => {
-                if (inputMode) drafts[currentTab] = editor.getText();
-                currentTab = (nextTab + questions.length) % questions.length;
-                validationMessage = undefined;
-                inputMode = currentQuestion().options.length === 0;
-                const answer = answers[currentTab];
-                const customAnswer =
-                  answer && answer.suggestionIndex === undefined ? answer.answer : "";
-                editor.setText(drafts[currentTab] || customAnswer);
-                editor.focused = focused && inputMode;
-                refresh();
-              };
-
-              const advance = () => {
-                if (!isMulti) {
-                  done({ _tag: "Submitted", answers: completedAnswers() });
-                  return;
-                }
-                const nextUnanswered = answers.findIndex(
-                  (answer, index) => index > currentTab && answer === undefined,
+            ctx.ui.custom<DialogResult>(
+              (tui, theme, _keybindings, done) => {
+                const isMulti = questions.length > 1;
+                let currentTab = 0;
+                let inputMode = questions[0]!.options.length === 0;
+                let focused = false;
+                let validationMessage: string | undefined;
+                let cachedWidth: number | undefined;
+                let cachedLines: string[] | undefined;
+                const selectedIndices = questions.map((question) =>
+                  question.options.length === 0 ? question.options.length : 0,
                 );
-                if (nextUnanswered >= 0) switchTab(nextUnanswered);
-                else if (currentTab < questions.length - 1) switchTab(currentTab + 1);
-                else {
+                const drafts = questions.map(() => "");
+                const answers: Array<Answer | undefined> = questions.map(() => undefined);
+
+                const editorTheme: EditorTheme = {
+                  borderColor: (text) => theme.fg("accent", text),
+                  selectList: {
+                    selectedPrefix: (text) => theme.fg("accent", text),
+                    selectedText: (text) => theme.fg("accent", text),
+                    description: (text) => theme.fg("muted", text),
+                    scrollInfo: (text) => theme.fg("dim", text),
+                    noMatch: (text) => theme.fg("warning", text),
+                  },
+                };
+                const editor = new Editor(tui, editorTheme, { paddingX: 0 });
+
+                const refresh = () => {
+                  cachedWidth = undefined;
+                  cachedLines = undefined;
+                  tui.requestRender();
+                };
+
+                const currentQuestion = () => questions[currentTab]!;
+                const freeFormIndex = () => currentQuestion().options.length;
+                const completedAnswers = () =>
+                  answers.filter((answer): answer is Answer => !!answer);
+
+                const enterInputMode = (initialText?: string) => {
+                  selectedIndices[currentTab] = freeFormIndex();
+                  inputMode = true;
+                  validationMessage = undefined;
+                  editor.focused = focused;
+                  const existing = answers[currentTab];
+                  const value =
+                    initialText ??
+                    drafts[currentTab] ??
+                    (existing?.suggestionIndex ? "" : (existing?.answer ?? ""));
+                  editor.setText(value);
+                  refresh();
+                };
+
+                const switchTab = (nextTab: number) => {
+                  if (inputMode) drafts[currentTab] = editor.getText();
+                  currentTab = (nextTab + questions.length) % questions.length;
+                  validationMessage = undefined;
+                  inputMode = currentQuestion().options.length === 0;
+                  const answer = answers[currentTab];
+                  const customAnswer =
+                    answer && answer.suggestionIndex === undefined ? answer.answer : "";
+                  editor.setText(drafts[currentTab] || customAnswer);
+                  editor.focused = focused && inputMode;
+                  refresh();
+                };
+
+                const advance = () => {
+                  if (!isMulti) {
+                    done({ _tag: "Submitted", answers: completedAnswers() });
+                    return;
+                  }
+                  const nextUnanswered = answers.findIndex(
+                    (answer, index) => index > currentTab && answer === undefined,
+                  );
+                  if (nextUnanswered >= 0) switchTab(nextUnanswered);
+                  else if (currentTab < questions.length - 1) switchTab(currentTab + 1);
+                  else {
+                    inputMode = false;
+                    editor.focused = false;
+                    refresh();
+                  }
+                };
+
+                const saveSuggested = (index: number) => {
+                  const question = currentQuestion();
+                  answers[currentTab] = {
+                    questionIndex: currentTab + 1,
+                    label: question.label,
+                    answer: question.options[index]!.label,
+                    suggestionIndex: index + 1,
+                  };
+                  selectedIndices[currentTab] = index;
+                  drafts[currentTab] = "";
+                  validationMessage = undefined;
+                  advance();
+                };
+
+                const saveFreeForm = (answer: string) => {
+                  const question = currentQuestion();
+                  const value = answer.trim();
+                  drafts[currentTab] = value;
+                  answers[currentTab] = {
+                    questionIndex: currentTab + 1,
+                    label: question.label,
+                    answer: value,
+                  };
+                  selectedIndices[currentTab] = question.options.length;
                   inputMode = false;
                   editor.focused = false;
-                  refresh();
-                }
-              };
-
-              const saveSuggested = (index: number) => {
-                const question = currentQuestion();
-                answers[currentTab] = {
-                  questionIndex: currentTab + 1,
-                  label: question.label,
-                  answer: question.options[index]!.label,
-                  suggestionIndex: index + 1,
+                  validationMessage = undefined;
+                  advance();
                 };
-                selectedIndices[currentTab] = index;
-                drafts[currentTab] = "";
-                validationMessage = undefined;
-                advance();
-              };
 
-              const saveFreeForm = (answer: string) => {
-                const question = currentQuestion();
-                const value = answer.trim();
-                drafts[currentTab] = value;
-                answers[currentTab] = {
-                  questionIndex: currentTab + 1,
-                  label: question.label,
-                  answer: value,
+                const submitGroup = () => {
+                  if (inputMode) saveFreeForm(editor.getText());
+                  if (answers.every(Boolean)) {
+                    done({ _tag: "Submitted", answers: completedAnswers() });
+                  } else {
+                    const remaining = answers.filter((answer) => !answer).length;
+                    validationMessage = `${remaining} question${remaining === 1 ? "" : "s"} still unanswered`;
+                    refresh();
+                  }
                 };
-                selectedIndices[currentTab] = question.options.length;
-                inputMode = false;
-                editor.focused = false;
-                validationMessage = undefined;
-                advance();
-              };
 
-              const submitGroup = () => {
-                if (inputMode) saveFreeForm(editor.getText());
-                if (answers.every(Boolean)) {
-                  done({ _tag: "Submitted", answers: completedAnswers() });
-                } else {
-                  const remaining = answers.filter((answer) => !answer).length;
-                  validationMessage = `${remaining} question${remaining === 1 ? "" : "s"} still unanswered`;
-                  refresh();
-                }
-              };
+                editor.onSubmit = saveFreeForm;
 
-              editor.onSubmit = saveFreeForm;
+                const choose = (index: number) => {
+                  if (index === freeFormIndex()) enterInputMode();
+                  else saveSuggested(index);
+                };
 
-              const choose = (index: number) => {
-                if (index === freeFormIndex()) enterInputMode();
-                else saveSuggested(index);
-              };
+                const handleInput = (data: string) => {
+                  if (isMulti && matchesKey(data, SUBMIT_GROUP_KEY)) {
+                    submitGroup();
+                    return;
+                  }
 
-              const handleInput = (data: string) => {
-                if (isMulti && matchesKey(data, SUBMIT_GROUP_KEY)) {
-                  submitGroup();
-                  return;
-                }
+                  if (inputMode) {
+                    if (isMulti && matchesKey(data, Key.tab)) {
+                      switchTab(currentTab + 1);
+                      return;
+                    }
+                    if (isMulti && matchesKey(data, Key.shift("tab"))) {
+                      switchTab(currentTab - 1);
+                      return;
+                    }
+                    if (matchesKey(data, Key.escape)) {
+                      if (!isMulti && currentQuestion().options.length === 0) {
+                        done({ _tag: "Cancelled", answers: completedAnswers() });
+                      } else {
+                        drafts[currentTab] = editor.getText();
+                        inputMode = false;
+                        editor.focused = false;
+                        refresh();
+                      }
+                      return;
+                    }
+                    editor.handleInput(data);
+                    drafts[currentTab] = editor.getText();
+                    refresh();
+                    return;
+                  }
 
-                if (inputMode) {
-                  if (isMulti && matchesKey(data, Key.tab)) {
+                  if (isMulti && (matchesKey(data, Key.tab) || matchesKey(data, Key.right))) {
                     switchTab(currentTab + 1);
                     return;
                   }
-                  if (isMulti && matchesKey(data, Key.shift("tab"))) {
+                  if (
+                    isMulti &&
+                    (matchesKey(data, Key.shift("tab")) || matchesKey(data, Key.left))
+                  ) {
                     switchTab(currentTab - 1);
                     return;
                   }
+                  if (matchesKey(data, Key.up)) {
+                    const count = currentQuestion().options.length + 1;
+                    selectedIndices[currentTab] =
+                      (selectedIndices[currentTab]! - 1 + count) % count;
+                    refresh();
+                    return;
+                  }
+                  if (matchesKey(data, Key.down)) {
+                    const count = currentQuestion().options.length + 1;
+                    selectedIndices[currentTab] = (selectedIndices[currentTab]! + 1) % count;
+                    refresh();
+                    return;
+                  }
+                  if (matchesKey(data, Key.enter)) {
+                    choose(selectedIndices[currentTab]!);
+                    return;
+                  }
                   if (matchesKey(data, Key.escape)) {
-                    if (!isMulti && currentQuestion().options.length === 0) {
-                      done({ _tag: "Cancelled", answers: completedAnswers() });
-                    } else {
-                      drafts[currentTab] = editor.getText();
-                      inputMode = false;
-                      editor.focused = false;
-                      refresh();
-                    }
+                    done({ _tag: "Cancelled", answers: completedAnswers() });
                     return;
                   }
-                  editor.handleInput(data);
-                  drafts[currentTab] = editor.getText();
-                  refresh();
-                  return;
-                }
 
-                if (isMulti && (matchesKey(data, Key.tab) || matchesKey(data, Key.right))) {
-                  switchTab(currentTab + 1);
-                  return;
-                }
-                if (isMulti && (matchesKey(data, Key.shift("tab")) || matchesKey(data, Key.left))) {
-                  switchTab(currentTab - 1);
-                  return;
-                }
-                if (matchesKey(data, Key.up)) {
-                  const count = currentQuestion().options.length + 1;
-                  selectedIndices[currentTab] = (selectedIndices[currentTab]! - 1 + count) % count;
-                  refresh();
-                  return;
-                }
-                if (matchesKey(data, Key.down)) {
-                  const count = currentQuestion().options.length + 1;
-                  selectedIndices[currentTab] = (selectedIndices[currentTab]! + 1) % count;
-                  refresh();
-                  return;
-                }
-                if (matchesKey(data, Key.enter)) {
-                  choose(selectedIndices[currentTab]!);
-                  return;
-                }
-                if (matchesKey(data, Key.escape)) {
-                  done({ _tag: "Cancelled", answers: completedAnswers() });
-                  return;
-                }
-
-                const printable =
-                  decodeKittyPrintable(data) ??
-                  (data.length === 1 && data.charCodeAt(0) >= 32 ? data : undefined);
-                if (printable?.length === 1 && /^[a-z]$/i.test(printable)) {
-                  enterInputMode(printable);
-                  return;
-                }
-                if (printable?.length === 1 && printable >= "1" && printable <= "9") {
-                  const index = Number(printable) - 1;
-                  if (index <= freeFormIndex()) choose(index);
-                }
-              };
-
-              const render = (width: number): string[] => {
-                if (cachedLines && cachedWidth === width) return cachedLines;
-
-                const renderWidth = Math.max(1, width);
-                const lines: string[] = [];
-                const question = currentQuestion();
-                const addWrapped = (prefix: string, text: string) => {
-                  const prefixWidth = visibleWidth(prefix);
-                  if (prefixWidth >= renderWidth) {
-                    lines.push(...wrapTextWithAnsi(prefix + text, renderWidth));
+                  const printable =
+                    decodeKittyPrintable(data) ??
+                    (data.length === 1 && data.charCodeAt(0) >= 32 ? data : undefined);
+                  if (printable?.length === 1 && /^[a-z]$/i.test(printable)) {
+                    enterInputMode(printable);
                     return;
                   }
-                  const wrapped = wrapTextWithAnsi(text, renderWidth - prefixWidth);
-                  const continuation = " ".repeat(prefixWidth);
-                  wrapped.forEach((line, index) =>
-                    lines.push(`${index === 0 ? prefix : continuation}${line}`),
-                  );
+                  if (printable?.length === 1 && printable >= "1" && printable <= "9") {
+                    const index = Number(printable) - 1;
+                    if (index <= freeFormIndex()) choose(index);
+                  }
                 };
 
-                if (isMulti) {
-                  const availableWidth = Math.max(1, renderWidth - 2);
-                  const tabs = questions.map((item, index) => {
-                    const active = index === currentTab;
-                    const answered = answers[index] !== undefined;
-                    const maxTabWidth = Math.max(1, Math.min(24, availableWidth));
-                    const tabWidth = Math.min(
-                      Math.max(8, visibleWidth(item.label) + 7),
-                      maxTabWidth,
-                    );
-                    const labelWidth = Math.max(1, tabWidth - 7);
-                    const labelText = truncateToWidth(item.label, labelWidth, "…");
-                    const number = theme.fg(active ? "accent" : "dim", `${index + 1}`);
-                    const label = active
-                      ? theme.fg("accent", theme.bold(labelText))
-                      : theme.fg(answered ? "text" : "muted", labelText);
-                    const status = answered
-                      ? theme.fg("success", icons.statusAnswered)
-                      : theme.fg("dim", icons.statusUnanswered);
-                    const title =
-                      tabWidth < 8
-                        ? truncateToWidth(` ${number}`, tabWidth, "")
-                        : ` ${number} ${label} ${status}  `;
-                    const paddedTitle =
-                      title + " ".repeat(Math.max(0, tabWidth - visibleWidth(title)));
-                    return {
-                      width: tabWidth,
-                      title: active ? theme.bg("toolPendingBg", paddedTitle) : paddedTitle,
-                    };
-                  });
+                const render = (width: number): string[] => {
+                  if (cachedLines && cachedWidth === width) return cachedLines;
 
-                  let row: typeof tabs = [];
-                  let rowWidth = 0;
-                  const flushRow = () => {
-                    if (row.length === 0) return;
-                    lines.push(` ${row.map((tab) => tab.title).join(" ")}`);
-                    row = [];
-                    rowWidth = 0;
-                  };
-
-                  for (const tab of tabs) {
-                    const nextWidth = rowWidth + (row.length === 0 ? 0 : 1) + tab.width;
-                    if (row.length > 0 && nextWidth > availableWidth) flushRow();
-                    row.push(tab);
-                    rowWidth += (row.length === 1 ? 0 : 1) + tab.width;
-                  }
-                  flushRow();
-                }
-
-                const panelStart = lines.length;
-                lines.push("");
-                addWrapped(" ", theme.fg("accent", theme.bold(question.question)));
-                lines.push("");
-
-                question.options.forEach((option, index) => {
-                  const selected = selectedIndices[currentTab] === index;
-                  const number = theme.fg(selected ? "accent" : "dim", `${index + 1}. `);
-                  const label = selected
-                    ? theme.fg("accent", theme.bold(option.label))
-                    : theme.fg("text", option.label);
-                  addWrapped("  ", number + label);
-                  if (option.description) {
-                    addWrapped("     ", theme.fg("muted", option.description));
-                  }
-                });
-
-                const otherIndex = question.options.length;
-                const freeFormSelected = selectedIndices[currentTab] === otherIndex;
-                if (inputMode) {
-                  const prefix = `  ${theme.fg("accent", `${otherIndex + 1}. `)}`;
-                  const prefixWidth = visibleWidth(prefix);
-                  if (prefixWidth >= renderWidth) {
-                    lines.push(truncateToWidth(prefix, renderWidth));
-                    lines.push(...editor.render(renderWidth).slice(1, -1));
-                  } else {
-                    const editorLines = editor.render(renderWidth - prefixWidth).slice(1, -1);
+                  const renderWidth = Math.max(1, width);
+                  const lines: string[] = [];
+                  const question = currentQuestion();
+                  const addWrapped = (prefix: string, text: string) => {
+                    const prefixWidth = visibleWidth(prefix);
+                    if (prefixWidth >= renderWidth) {
+                      lines.push(...wrapTextWithAnsi(prefix + text, renderWidth));
+                      return;
+                    }
+                    const wrapped = wrapTextWithAnsi(text, renderWidth - prefixWidth);
                     const continuation = " ".repeat(prefixWidth);
-                    editorLines.forEach((line, index) =>
+                    wrapped.forEach((line, index) =>
                       lines.push(`${index === 0 ? prefix : continuation}${line}`),
                     );
+                  };
+
+                  if (isMulti) {
+                    const availableWidth = Math.max(1, renderWidth - 2);
+                    const tabs = questions.map((item, index) => {
+                      const active = index === currentTab;
+                      const answered = answers[index] !== undefined;
+                      const maxTabWidth = Math.max(1, Math.min(24, availableWidth));
+                      const tabWidth = Math.min(
+                        Math.max(8, visibleWidth(item.label) + 7),
+                        maxTabWidth,
+                      );
+                      const labelWidth = Math.max(1, tabWidth - 7);
+                      const labelText = truncateToWidth(item.label, labelWidth, "…");
+                      const number = theme.fg(active ? "accent" : "dim", `${index + 1}`);
+                      const label = active
+                        ? theme.fg("accent", theme.bold(labelText))
+                        : theme.fg(answered ? "text" : "muted", labelText);
+                      const status = answered
+                        ? theme.fg("success", icons.statusAnswered)
+                        : theme.fg("dim", icons.statusUnanswered);
+                      const title =
+                        tabWidth < 8
+                          ? truncateToWidth(` ${number}`, tabWidth, "")
+                          : ` ${number} ${label} ${status}  `;
+                      const paddedTitle =
+                        title + " ".repeat(Math.max(0, tabWidth - visibleWidth(title)));
+                      return {
+                        width: tabWidth,
+                        title: active ? theme.bg("toolPendingBg", paddedTitle) : paddedTitle,
+                      };
+                    });
+
+                    let row: typeof tabs = [];
+                    let rowWidth = 0;
+                    const flushRow = () => {
+                      if (row.length === 0) return;
+                      lines.push(` ${row.map((tab) => tab.title).join(" ")}`);
+                      row = [];
+                      rowWidth = 0;
+                    };
+
+                    for (const tab of tabs) {
+                      const nextWidth = rowWidth + (row.length === 0 ? 0 : 1) + tab.width;
+                      if (row.length > 0 && nextWidth > availableWidth) flushRow();
+                      row.push(tab);
+                      rowWidth += (row.length === 1 ? 0 : 1) + tab.width;
+                    }
+                    flushRow();
                   }
-                } else {
-                  const number = theme.fg(
-                    freeFormSelected ? "accent" : "dim",
-                    `${otherIndex + 1}. `,
-                  );
-                  const existing = answers[currentTab];
-                  const customAnswer =
-                    existing?.suggestionIndex === undefined ? existing?.answer : undefined;
-                  const text = customAnswer || `${FREE_FORM_LABEL}…`;
-                  const label = freeFormSelected
-                    ? theme.fg("accent", theme.bold(text))
-                    : theme.fg(customAnswer ? "text" : "muted", text);
-                  addWrapped("  ", number + label);
-                }
 
-                lines.push("");
-                if (validationMessage) {
-                  addWrapped(" ", theme.fg("warning", validationMessage));
+                  const panelStart = lines.length;
                   lines.push("");
-                }
+                  addWrapped(" ", theme.fg("accent", theme.bold(question.question)));
+                  lines.push("");
 
-                for (let index = panelStart; index < lines.length; index++) {
-                  const line = truncateToWidth(lines[index]!, renderWidth, "");
-                  const padding = " ".repeat(Math.max(0, renderWidth - visibleWidth(line)));
-                  lines[index] = theme.bg("toolPendingBg", line + padding);
-                }
+                  question.options.forEach((option, index) => {
+                    const selected = selectedIndices[currentTab] === index;
+                    const number = theme.fg(selected ? "accent" : "dim", `${index + 1}. `);
+                    const label = selected
+                      ? theme.fg("accent", theme.bold(option.label))
+                      : theme.fg("text", option.label);
+                    addWrapped("  ", number + label);
+                    if (option.description) {
+                      addWrapped("     ", theme.fg("muted", option.description));
+                    }
+                  });
 
-                const hint = (key: string, description: string) =>
-                  theme.fg("dim", key) + theme.fg("muted", ` ${description}`);
-                const help = inputMode
-                  ? [hint("enter", "answer"), hint("shift+enter", "new line"), hint("esc", "back")]
-                  : [
-                      hint("↑↓", "navigate"),
-                      hint("enter", "answer"),
-                      hint("1–9", "quick select"),
-                      hint("a–z", "write"),
-                    ];
-                if (isMulti) {
-                  help.push(hint("tab/shift+tab", "questions"), hint("ctrl+y", "submit all"));
-                } else {
-                  help.push(hint("esc", "cancel"));
-                }
-                addWrapped(" ", help.join("  "));
-                lines.push("");
+                  const otherIndex = question.options.length;
+                  const freeFormSelected = selectedIndices[currentTab] === otherIndex;
+                  if (inputMode) {
+                    const prefix = `  ${theme.fg("accent", `${otherIndex + 1}. `)}`;
+                    const prefixWidth = visibleWidth(prefix);
+                    if (prefixWidth >= renderWidth) {
+                      lines.push(truncateToWidth(prefix, renderWidth));
+                      lines.push(...editor.render(renderWidth).slice(1, -1));
+                    } else {
+                      const editorLines = editor.render(renderWidth - prefixWidth).slice(1, -1);
+                      const continuation = " ".repeat(prefixWidth);
+                      editorLines.forEach((line, index) =>
+                        lines.push(`${index === 0 ? prefix : continuation}${line}`),
+                      );
+                    }
+                  } else {
+                    const number = theme.fg(
+                      freeFormSelected ? "accent" : "dim",
+                      `${otherIndex + 1}. `,
+                    );
+                    const existing = answers[currentTab];
+                    const customAnswer =
+                      existing?.suggestionIndex === undefined ? existing?.answer : undefined;
+                    const text = customAnswer || `${FREE_FORM_LABEL}…`;
+                    const label = freeFormSelected
+                      ? theme.fg("accent", theme.bold(text))
+                      : theme.fg(customAnswer ? "text" : "muted", text);
+                    addWrapped("  ", number + label);
+                  }
 
-                cachedWidth = width;
-                cachedLines = lines;
-                return lines;
-              };
+                  lines.push("");
+                  if (validationMessage) {
+                    addWrapped(" ", theme.fg("warning", validationMessage));
+                    lines.push("");
+                  }
 
-              return {
-                get focused() {
-                  return focused;
-                },
-                set focused(value: boolean) {
-                  focused = value;
-                  editor.focused = value && inputMode;
-                },
-                handleInput,
-                render,
-                invalidate() {
-                  cachedWidth = undefined;
-                  cachedLines = undefined;
-                  editor.invalidate();
-                },
-              };
-            }),
+                  for (let index = panelStart; index < lines.length; index++) {
+                    const line = truncateToWidth(lines[index]!, renderWidth, "");
+                    const padding = " ".repeat(Math.max(0, renderWidth - visibleWidth(line)));
+                    lines[index] = theme.bg("toolPendingBg", line + padding);
+                  }
+
+                  const hint = (key: string, description: string) =>
+                    theme.fg("dim", key) + theme.fg("muted", ` ${description}`);
+                  const help = inputMode
+                    ? [
+                        hint("enter", "answer"),
+                        hint("shift+enter", "new line"),
+                        hint("esc", "back"),
+                      ]
+                    : [
+                        hint("↑↓", "navigate"),
+                        hint("enter", "answer"),
+                        hint("1–9", "quick select"),
+                        hint("a–z", "write"),
+                      ];
+                  if (isMulti) {
+                    help.push(hint("tab/shift+tab", "questions"), hint("ctrl+y", "submit all"));
+                  } else {
+                    help.push(hint("esc", "cancel"));
+                  }
+                  addWrapped(" ", help.join("  "));
+                  lines.push("");
+
+                  cachedWidth = width;
+                  cachedLines = lines;
+                  return lines;
+                };
+
+                return {
+                  get focused() {
+                    return focused;
+                  },
+                  set focused(value: boolean) {
+                    focused = value;
+                    editor.focused = value && inputMode;
+                  },
+                  handleInput,
+                  render,
+                  invalidate() {
+                    cachedWidth = undefined;
+                    cachedLines = undefined;
+                    editor.invalidate();
+                  },
+                };
+              },
+              {
+                blocked: { kind: "question", message: "Waiting for your answers" },
+              },
+            ),
           );
 
           const cancelled = result._tag === "Cancelled";

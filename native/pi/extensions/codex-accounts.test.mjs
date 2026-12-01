@@ -10,7 +10,6 @@ import {
   PERSONAL_CODEX_PROVIDER,
   SELECTED_CODEX_MODEL_IDS,
   withCodexFastMode,
-  withCurrentCodexModels,
   WORK_CODEX_PROVIDER,
 } from "./shared/codex-account-routing.ts";
 
@@ -27,7 +26,7 @@ test("similarly named and unrelated directories use the personal account", () =>
 });
 
 test("account switching defaults to the balanced current model", () => {
-  assert.equal(DEFAULT_CODEX_MODEL, "gpt-6.1-sol");
+  assert.equal(DEFAULT_CODEX_MODEL, "gpt-6.2-sol");
 });
 
 test("fast mode requests priority processing without changing standard requests", () => {
@@ -41,8 +40,9 @@ test("fast mode requests priority processing without changing standard requests"
   assert.deepEqual(withCodexFastMode(undefined, true), { serviceTier: "priority" });
 });
 
-test("Codex providers expose the selected current models", () => {
-  const models = withCurrentCodexModels(openaiCodexProvider().getModels());
+test("the bundled Codex catalog exposes the selected current models", () => {
+  assert.deepEqual(SELECTED_CODEX_MODEL_IDS, ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra"]);
+  const models = openaiCodexProvider().getModels();
 
   for (const modelId of SELECTED_CODEX_MODEL_IDS) {
     assert.ok(models.some((model) => model.id === modelId));

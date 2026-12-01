@@ -17,10 +17,10 @@ in
         ...
       }:
       let
-        pi =
-          (import inputs.nixpkgs-unstable {
-            inherit (pkgs.stdenv.hostPlatform) system;
-          }).pi-coding-agent;
+        unstable = import inputs.nixpkgs-unstable {
+          inherit (pkgs.stdenv.hostPlatform) system;
+        };
+        pi = unstable.callPackage ../../../packages/pi-coding-agent.nix { };
         piResources = pkgs.callPackage ../../../packages/pi-resources.nix { };
         jsonFormat = pkgs.formats.json { };
         settings = jsonFormat.generate "pi-settings.json" (

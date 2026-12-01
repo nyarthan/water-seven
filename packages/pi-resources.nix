@@ -26,7 +26,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_11;
     fetcherVersion = 3;
-    hash = "sha256-QzGc8ciMUzVvOc3QLKuxK4OfNSDOVnj6WvKLAGI0J7M=";
+    hash = "sha256-MMVXod2wii/sl83iaYeV/Sde9ZmFVEz+3sQlCB/R/PA=";
   };
 
   nativeBuildInputs = [
@@ -38,6 +38,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   buildPhase = ''
     runHook preBuild
     pnpm types
+    node --test extensions/ask-user-question*.test.mjs extensions/rex-context.test.mjs
     pnpm prune --prod --ignore-scripts
     runHook postBuild
   '';
