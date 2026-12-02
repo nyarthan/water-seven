@@ -148,6 +148,10 @@
 
             test ! -e ${piExtensions}/workmux-status.ts
             node --test "${piExtensions}/codex-accounts.test.mjs"
+            PI_TEST_SDK_MODULE=${piPackage}/lib/node_modules/pi-monorepo/dist/index.js \
+            PI_TEST_CODEX_EXTENSION=${piExtensions}/codex-accounts.ts \
+            PI_TEST_SUBAGENT_CHILD_SESSION=${piNodeModules}/pi-subagents/src/runs/shared/child-session.ts \
+              node --test ${./pi-codex-child.test.mjs}
             ${lib.optionalString hasWebTools ''
               PI_TEST_SDK_MODULE=${piPackage}/lib/node_modules/pi-monorepo/dist/index.js \
               PI_TEST_MCP_CONFIG=${piMcp} \

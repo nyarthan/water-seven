@@ -1,8 +1,9 @@
 import type { Provider } from "@earendil-works/pi-ai";
-import { openaiCodexProvider } from "@earendil-works/pi-ai/providers/openai-codex";
+import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
 import {
   codexProviderForAccount,
   type CodexAccount,
+  PERSONAL_CODEX_PROVIDER,
   withCodexFastMode,
 } from "./codex-account-routing.js";
 
@@ -16,7 +17,14 @@ export function createCodexProvider(
   account: CodexAccount,
   options: CodexProviderOptions = {},
 ): Provider<"openai-codex-responses"> {
-  const provider = openaiCodexProvider();
+  // Pi 1.7 exposes providers/all to both CLI and SDK extensions. The unbundled
+  // SDK loader misresolves the individual openai-codex provider subpath.
+  const provider = builtinProviders().find(
+    (candidate): candidate is Provider<"openai-codex-responses"> =>
+      candidate.id === PERSONAL_CODEX_PROVIDER &&
+      candidate.getModels().every(({ api }) => api === "openai-codex-responses"),
+  );
+  if (!provider) throw new Error("Pi's bundled OpenAI Codex Responses provider is missing.");
   const id = codexProviderForAccount(account);
   const models = provider.getModels().map((model) => ({
     ...model,
