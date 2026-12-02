@@ -142,9 +142,8 @@
             test -f ${piNodeModules}/pi-subagents/index.ts
             jq -e '. == {inlineToolDisplay: "summary", fleetView: true, fleetViewPlacement: "belowEditor", asyncWidget: true, asyncWidgetCollapsed: false, asyncWidgetLayout: "rows"}' ${piExtensions}/subagent/config.json >/dev/null
 
-            node --test \
-              "${piExtensions}/codex-accounts.test.mjs" \
-              "$source/extensions/workmux-status.test.mjs"
+            test ! -e ${piExtensions}/workmux-status.ts
+            node --test "${piExtensions}/codex-accounts.test.mjs"
             ${lib.optionalString hasWebTools ''
               PI_TEST_SDK_MODULE=${piPackage}/lib/node_modules/pi-monorepo/dist/index.js \
               PI_TEST_MCP_CONFIG=${piMcp} \

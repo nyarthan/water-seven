@@ -36,7 +36,6 @@ Engineering:
 
 Delivery and coordination:
 
-- `worktree-orchestration`
 - `branch-integration`
 - `pull-request-publication`
 - `session-handoff`

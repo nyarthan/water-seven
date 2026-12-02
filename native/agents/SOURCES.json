@@ -60,13 +60,6 @@
         {
           "name": "pull-request-publication",
           "upstreamPath": "skills/open-pr"
-        },
-        {
-          "name": "worktree-orchestration",
-          "upstreamPaths": [
-            "skills/coordinator",
-            "skills/worktree"
-          ]
         }
       ]
     },

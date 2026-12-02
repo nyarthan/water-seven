@@ -31,6 +31,8 @@
           }
           ''
             ruby "$source/scripts/check-skills.rb" ${agentSkills}
+            test ! -e ${agentSkills}/workmux
+            test ! -e ${agentSkills}/worktree-orchestration
             grep -F 'rex __internal skill --feature-session-naming=false' ${agentSkills}/rex/SKILL.md
             cmp ${piAgentPolicy} ${openCodeAgentPolicy}
             grep -Fx '# Global agent policy' ${piAgentPolicy}

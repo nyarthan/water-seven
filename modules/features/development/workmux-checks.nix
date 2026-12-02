@@ -12,8 +12,6 @@
           pkgs.writeText "water-seven-workmux.yaml"
             home.xdg.configFile."workmux/config.yaml".text;
         workmuxPackage = lib.findFirst (package: lib.getName package == "workmux") null home.home.packages;
-        piExtensions = home.home.file.".pi/agent/extensions".source;
-        workmuxExtension = "${piExtensions}/workmux-status.ts";
       in
       assert lib.assertMsg (
         workmuxPackage != null
@@ -35,8 +33,6 @@
           grep -Fx 'mode: window' ${workmuxConfig}
           grep -Fx 'setup_wizard: false' ${workmuxConfig}
           grep -Fx 'worktree_dir: "${home.home.homeDirectory}/${config.waterSeven.projectsDirectory}/worktrees/{project}"' ${workmuxConfig}
-          grep -F 'pi.exec("workmux", ["register-agent"])' ${workmuxExtension}
-          grep -F 'pi.on("ui_prompt_start"' ${workmuxExtension}
           export HOME="$TMPDIR/home"
           export XDG_CONFIG_HOME="$HOME/.config"
           mkdir -p "$XDG_CONFIG_HOME/workmux"
