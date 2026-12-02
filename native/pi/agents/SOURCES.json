@@ -61,9 +61,8 @@
     "reviewer.md": {
       "sha256": "6cc1e874eebfb97d2273d9432aa84e8ecf10295d6002853c3a404e4c8959fd63",
       "modified": true,
-      "formattingOnly": true,
       "changes": [
-        "Normalize Markdown formatting; instructions and frontmatter are otherwise unchanged."
+        "Replace the upstream profile with Water Seven’s read-only discovery and verification agent; retain the reviewer name."
       ]
     },
     "scout.md": {

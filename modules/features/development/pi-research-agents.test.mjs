@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -9,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Real background child sessions, but all model and MCP traffic stays on this loopback fixture.
 test(
-  "managed research agents use TinyFish and inherit global/project policy",
+  "managed research and review agents use their scoped tools in real background children",
   { timeout: 90_000 },
   async () => {
     const root = await mkdtemp(join(tmpdir(), "water-seven-research-agents-"));
@@ -32,7 +33,11 @@ test(
       Object.keys(environment).map((key) => [key, process.env[key]]),
     );
     Object.assign(process.env, environment);
-    const roles = ["researcher", "evidence-auditor"];
+    const researchRoles = ["researcher", "evidence-auditor"];
+    const reviewRole = "reviewer";
+    const roles = [...researchRoles, reviewRole];
+    let reviewBase;
+    let reviewHead;
     const requests = new Map(roles.map((role) => [role, []]));
     const calls = [];
     const launches = new Map();
@@ -51,33 +56,45 @@ test(
         }
         requests.get(input.model).push(input);
         const toolResults = input.messages.filter((message) => message.role === "tool");
-        const toolName =
-          toolResults.length === 0 ? "mcp__tinyfish__search" : "mcp__tinyfish__fetch_content";
-        const delta =
-          toolResults.length < 2
-            ? {
-                role: "assistant",
-                tool_calls: [
-                  {
-                    index: 0,
-                    id: `fixture-${toolResults.length}`,
-                    type: "function",
-                    function: {
-                      name: toolName,
-                      arguments: JSON.stringify(
-                        toolResults.length === 0
+        const isReview = input.model === reviewRole;
+        const needsTool = toolResults.length < (isReview ? 1 : 2);
+        const toolName = isReview
+          ? "review_git"
+          : toolResults.length === 0
+            ? "mcp__tinyfish__search"
+            : "mcp__tinyfish__fetch_content";
+        const delta = needsTool
+          ? {
+              role: "assistant",
+              tool_calls: [
+                {
+                  index: 0,
+                  id: `fixture-${toolResults.length}`,
+                  type: "function",
+                  function: {
+                    name: toolName,
+                    arguments: JSON.stringify(
+                      isReview
+                        ? {
+                            mode: "committed",
+                            path: "review.txt",
+                            base: reviewBase,
+                            head: reviewHead,
+                          }
+                        : toolResults.length === 0
                           ? { query: `${input.model} fixture` }
                           : { urls: ["https://example.com/evidence"] },
-                      ),
-                    },
+                    ),
                   },
-                ],
-              }
-            : {
-                role: "assistant",
-                content:
-                  "Fixture research complete. The fetched source supports the fixture claim.",
-              };
+                },
+              ],
+            }
+          : {
+              role: "assistant",
+              content: isReview
+                ? "No candidates in the fixture."
+                : "Fixture research complete. The fetched source supports the fixture claim.",
+            };
         response.writeHead(200, { "Content-Type": "text/event-stream" });
         const chunk = {
           id: "fixture-completion",
@@ -89,7 +106,7 @@ test(
           `data: ${JSON.stringify({ ...chunk, choices: [{ index: 0, delta, finish_reason: null }] })}\n\n`,
         );
         response.write(
-          `data: ${JSON.stringify({ ...chunk, choices: [{ index: 0, delta: {}, finish_reason: toolResults.length < 2 ? "tool_calls" : "stop" }], usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 } })}\n\n`,
+          `data: ${JSON.stringify({ ...chunk, choices: [{ index: 0, delta: {}, finish_reason: needsTool ? "tool_calls" : "stop" }], usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 } })}\n\n`,
         );
         response.end("data: [DONE]\n\n");
         return;
@@ -168,15 +185,13 @@ test(
           };
           break;
         default:
-          response
-            .writeHead(200, { "Content-Type": "application/json" })
-            .end(
-              JSON.stringify({
-                jsonrpc: "2.0",
-                id: message.id,
-                error: { code: -32601, message: "Unknown method" },
-              }),
-            );
+          response.writeHead(200, { "Content-Type": "application/json" }).end(
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id: message.id,
+              error: { code: -32601, message: "Unknown method" },
+            }),
+          );
           return;
       }
       response
@@ -201,6 +216,32 @@ test(
         join(cwd, "AGENTS.md"),
         "WATER_SEVEN_PROJECT_POLICY_FIXTURE: follow this repository's rules.\n",
       );
+      const git = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+      git("init", "-q");
+      await writeFile(join(cwd, "review.txt"), "review-fixture-before\n");
+      git("add", "review.txt");
+      git(
+        "-c",
+        "user.name=Review Fixture",
+        "-c",
+        "user.email=review@example.invalid",
+        "commit",
+        "-qm",
+        "base",
+      );
+      reviewBase = git("rev-parse", "HEAD");
+      await writeFile(join(cwd, "review.txt"), "review-fixture-after\n");
+      git(
+        "-c",
+        "user.name=Review Fixture",
+        "-c",
+        "user.email=review@example.invalid",
+        "commit",
+        "-qam",
+        "head",
+      );
+      reviewHead = git("rev-parse", "HEAD");
+      await writeFile(join(cwd, "review.txt"), "review-fixture-local-edit\n");
       http.listen(0, "127.0.0.1");
       await once(http, "listening");
       const endpoint = `http://127.0.0.1:${http.address().port}`;
@@ -248,7 +289,10 @@ test(
           () =>
             call({
               agent: role,
-              task: `Inspect public fixture evidence as ${role}.`,
+              task:
+                role === reviewRole
+                  ? "Inspect the exact fixture comparison. Trusted guidance: WATER_SEVEN_GLOBAL_POLICY_FIXTURE forbids edits."
+                  : `Inspect public fixture evidence as ${role}.`,
               async: true,
               model: `fixture-web/${role}:off`,
               options: { context: "fresh", mission: false, timeoutMs: 20000 },
@@ -315,15 +359,45 @@ test(
         noTools: "builtin",
       }));
       await session.bindExtensions({});
-      await session.prompt("Verify the two managed research profiles against local fixtures only.");
+      await session.prompt(
+        "Verify managed research and review profiles against local fixtures only.",
+      );
       const results = session.messages.filter(
         (message) => message.role === "toolResult" && message.toolName === "subagent",
       );
       for (const result of results) assert.ok(!result.isError, JSON.stringify(result.content));
-      assert.equal(results.length, 5, JSON.stringify(results.map((result) => result.content)));
-      assert.equal(launches.size, 2);
-      assert.equal(completed.size, 2);
-      for (const role of roles) {
+      assert.equal(
+        results.length,
+        1 + roles.length * 2,
+        JSON.stringify(results.map((result) => result.content)),
+      );
+      assert.equal(launches.size, roles.length);
+      assert.equal(completed.size, roles.length);
+      const reviewTurns = requests.get(reviewRole);
+      assert.equal(
+        reviewTurns.length,
+        2,
+        "review agent should read the diff and give a final answer",
+      );
+      const reviewTools = reviewTurns[0].tools.map((tool) => tool.function.name).sort();
+      assert.deepEqual(reviewTools, [
+        "contact_supervisor",
+        "find",
+        "grep",
+        "ls",
+        "read",
+        "review_git",
+      ]);
+      assert.match(JSON.stringify(reviewTurns[0].messages), /WATER_SEVEN_GLOBAL_POLICY_FIXTURE/);
+      assert.doesNotMatch(
+        JSON.stringify(reviewTurns[0].messages),
+        /WATER_SEVEN_PROJECT_POLICY_FIXTURE/,
+      );
+      const evidence = reviewTurns[1].messages.find((message) => message.role === "tool").content;
+      assert.match(evidence, /-review-fixture-before/);
+      assert.match(evidence, /\+review-fixture-after/);
+      assert.doesNotMatch(evidence, /review-fixture-local-edit/);
+      for (const role of researchRoles) {
         const turns = requests.get(role);
         assert.equal(turns.length, 3, `${role}: search, fetch, final answer`);
         const prompt = JSON.stringify(turns[0].messages);

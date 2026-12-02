@@ -31,6 +31,7 @@ Decision and design:
 Engineering:
 
 - `bug-diagnosis`
+- `review` (explicit invocation)
 - `test-driven-development`
 - `rust-imports`
 
@@ -45,7 +46,7 @@ Agent system:
 
 - `agent-guidance`
 
-Code review and behavioral evaluation of the agent setup are intentionally deferred. They have no placeholder skills: add them only after their workflows and evaluation model are designed. The current evaluation and task-routing research is recorded in [`docs/research/agent-configuration-evaluation-and-routing.md`](../../docs/research/agent-configuration-evaluation-and-routing.md).
+The `review` skill confirms scope, builds a shared handoff, and coordinates review and verification before reporting findings in chat. The current evaluation and task-routing research is recorded in [`docs/research/agent-configuration-evaluation-and-routing.md`](../../docs/research/agent-configuration-evaluation-and-routing.md).
 
 ### Rex integration
 

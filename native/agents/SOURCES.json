@@ -86,6 +86,9 @@
           "name": "research"
         },
         {
+          "name": "review"
+        },
+        {
           "name": "rust-imports"
         }
       ]

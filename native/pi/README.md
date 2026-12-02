@@ -6,6 +6,12 @@ Home Manager deploys `settings.json`, `keybindings.json`, `agents/`, `extensions
 
 Pi continues to own mutable runtime state such as authentication, MCP OAuth tokens, sessions, project trust decisions, model metadata, caches, and package downloads.
 
+## Code review
+
+`/review` (optionally followed by a target and preferences, for example `/review my uncommitted changes, include new tests`) loads the shared [review skill](../agents/skills/review/SKILL.md). It batches open questions, shows the proposed scope, then offers **Confirm** or free-text edits in Pi’s question dialog. Once confirmed, it reads relevant references and presents a shared handoff with the exact comparison or local change layers, path scope, feedback preferences, and cited brief. Local reviews assume the index and working tree stay stable; no snapshot is created. After the handoff, Pi runs focused passes with the Water Seven [`reviewer`](agents/reviewer.md) agent, verifies candidates in the parent or with fresh subagents, and reports in chat. Ask for **preparation only** to stop at the handoff. Home Manager deploys the [command template](prompts/review.md) without replacing the rest of the prompts directory.
+
+Water Seven’s `reviewer` replaces the bundled agent of the same name. It has a child-only `review_git` tool and no shell, write, or MCP tools. Its Git inspection uses local objects; if a PR’s exact revisions are unavailable locally, review coverage is incomplete rather than silently switching comparisons or fetching.
+
 ## Rex
 
 The `rex-context` extension adapts Rex's session-start hook for Pi. When `REX_BLOCK` is set, it runs the installed Rex CLI once per session and adds its terminal context to a dedicated system-prompt section. Automatic session naming remains disabled; the shared `rex` skill supplies the full command guide on demand.
@@ -18,7 +24,7 @@ Outside Rex, it runs no command and adds no context. Missing, failing, or unresp
 
 The new `subagent` tool is callable directly or through `tools.subagent(...)` in codemode. Its first call returns the guide; `subagents_enable` and the old bundled `pi-subagents` skill are gone. Codemode launches run asynchronously, and blocking waits or operations requiring interactive confirmation must be called directly.
 
-All 13 built-in agent definitions from the pinned commit are copied into [`agents/`](agents/) and deployed as user agents in `~/.pi/agent/agents/`, so their instructions live in this repository and shadow bundled definitions. Seven are byte-for-byte copies and four have formatting-only changes; `researcher` and `evidence-auditor` use native TinyFish MCP search/fetch and direct source inspection instead of the upstream web-tool package. They default to background execution and do not receive Browse or other MCP tools. The auditor remains read-only. Source hashes and local adaptations are recorded in [`agents/SOURCES.json`](agents/SOURCES.json), with the upstream license alongside the files. Review upstream changes explicitly when updating the package; project agent definitions can still override these user agents.
+All 13 built-in agent names from the pinned commit are managed in [`agents/`](agents/) and deployed as user agents in `~/.pi/agent/agents/`, shadowing the bundled definitions. Seven are byte-for-byte copies, three have formatting-only changes, and `reviewer` is a Water Seven replacement. `researcher` and `evidence-auditor` use native TinyFish MCP search/fetch and direct source inspection instead of the upstream web-tool package. They default to background execution and do not receive Browse or other MCP tools. The auditor remains read-only. Source hashes and local adaptations are recorded in [`agents/SOURCES.json`](agents/SOURCES.json), with the upstream license alongside the files. Review upstream changes explicitly when updating the package; project agent definitions can still override these user agents.
 
 The subagent guide is generated upstream from discovered agent definitions, not maintained as a separate roster here. `subagents.agentExcludeDirs` excludes `~/.agents/skills-bkp`: otherwise upstream's recursive `~/.agents/` scan mistakes that old skill backup for live agents, advertising retired Workmux and other profiles. The backup remains untouched; managed agents and intentional user/project definitions remain discoverable.
 

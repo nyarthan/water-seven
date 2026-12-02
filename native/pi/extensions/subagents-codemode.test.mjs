@@ -51,6 +51,11 @@ test("vendored agents account for every pinned builtin and retain upstream prove
         encoding: "utf8",
       });
       assert.equal(local, formatted, name);
+    } else if (name === "reviewer.md") {
+      assert.match(local, /^name: reviewer$/m);
+      assert.match(local, /^tools: review_git, read, grep, find, ls, contact_supervisor$/m);
+      assert.match(local, /^subagentOnlyExtensions: \.\/tools\/review-git\.ts$/m);
+      assert.doesNotMatch(local, /watchdog_diff/);
     } else {
       assert.ok(["researcher.md", "evidence-auditor.md"].includes(name));
       assert.doesNotMatch(local, /web_search|get_search_content|source_check|pi-web-access/);

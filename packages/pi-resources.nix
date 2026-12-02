@@ -2,6 +2,7 @@
   lib,
   stdenvNoCC,
   fetchPnpmDeps,
+  git,
   pnpmConfigHook,
   pnpm_11,
   nodejs_24,
@@ -33,6 +34,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = [
+    git
     nodejs_24
     oxfmt
     pnpmConfigHook
@@ -42,7 +44,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   buildPhase = ''
     runHook preBuild
     pnpm types
-    node --test extensions/ask-user-question*.test.mjs extensions/rex-context.test.mjs extensions/subagents-codemode.test.mjs
+    node --test extensions/ask-user-question*.test.mjs extensions/review-git.test.mjs extensions/rex-context.test.mjs extensions/subagents-codemode.test.mjs
     pnpm prune --prod --ignore-scripts
     runHook postBuild
   '';

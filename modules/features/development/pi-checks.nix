@@ -24,6 +24,8 @@
           piAgents = home.home.file.".pi/agent/agents".source;
           piExtensions = home.home.file.".pi/agent/extensions".source;
           piNodeModules = home.home.file.".pi/agent/node_modules".source;
+          piReviewPrompt = home.home.file.".pi/agent/prompts/review.md".source;
+          agentSkills = home.home.file.".agents/skills".source;
           piThemes = home.home.file.".pi/agent/themes".source;
           piPackage = lib.findFirst (
             package: (package.meta.mainProgram or null) == "pi"
@@ -109,6 +111,7 @@
         pkgs.runCommand "water-seven-pi-${name}"
           {
             nativeBuildInputs = [
+              pkgs.git
               pkgs.jq
               pkgs.nodejs_24
               piPackage
@@ -156,7 +159,9 @@
             ''}
             export HOME="$TMPDIR/home"
             export XDG_CONFIG_HOME="$HOME/.config"
-            mkdir -p "$HOME/.pi/agent"
+            mkdir -p "$HOME/.pi/agent/prompts" "$HOME/.agents"
+            ln -s ${agentSkills} "$HOME/.agents/skills"
+            ln -s ${piReviewPrompt} "$HOME/.pi/agent/prompts/review.md"
             ln -s ${piAgents} "$HOME/.pi/agent/agents"
             ln -s ${piExtensions} "$HOME/.pi/agent/extensions"
             ln -s ${piKeybindings} "$HOME/.pi/agent/keybindings.json"
@@ -170,7 +175,7 @@
               | grep -F '"success":true'
             printf '%s\n' '{"type":"get_commands"}' \
               | PI_OFFLINE=1 pi --mode rpc --no-session \
-              | jq -e 'select(.type == "response" and .command == "get_commands" and .success) | .data.commands | any(.name == "subagents-doctor")'
+              | jq -e 'select(.type == "response" and .command == "get_commands" and .success) | .data.commands | any(.name == "subagents-doctor") and any(.name == "review" and .source == "prompt") and any(.name == "skill:review" and .source == "skill")'
 
             touch "$out"
           ''

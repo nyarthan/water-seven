@@ -65,6 +65,7 @@ in
                 source = "${piResources}/node_modules";
                 force = true;
               };
+              ".pi/agent/prompts/review.md".source = ../../../native/pi/prompts/review.md;
               ".pi/agent/themes" = {
                 source = "${piResources}/themes";
                 force = true;

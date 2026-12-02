@@ -43,6 +43,41 @@ for (const count of [1, 2]) {
   });
 }
 
+test("a single confirmation choice distinguishes selection from a free-text edit", async (t) => {
+  const tool = await loadQuestionTool(t);
+  const params = {
+    questions: [
+      {
+        header: "Review scope",
+        question: "Confirm this scope, or type what you want to change.",
+        options: [{ label: "Confirm" }],
+      },
+    ],
+  };
+  const submit = (inputs) =>
+    tool.execute("review-confirmation", params, undefined, undefined, {
+      mode: "tui",
+      ui: {
+        custom(factory) {
+          return new Promise((resolve) => {
+            const dialog = factory({ requestRender() {} }, {}, {}, resolve);
+            for (const input of inputs) dialog.handleInput(input);
+          });
+        },
+      },
+    });
+
+  const confirmed = await submit(["\r"]);
+  assert.equal(confirmed.details.cancelled, false);
+  assert.equal(confirmed.details.answers[0].answer, "Confirm");
+  assert.equal(confirmed.details.answers[0].suggestionIndex, 1);
+
+  const edited = await submit(["\x1b[B", "\r", ..."Exclude generated files", "\r"]);
+  assert.equal(edited.details.cancelled, false);
+  assert.equal(edited.details.answers[0].answer, "Exclude generated files");
+  assert.equal(edited.details.answers[0].suggestionIndex, undefined);
+});
+
 test("non-TUI execution does not open a blocking dialog", async (t) => {
   const tool = await loadQuestionTool(t);
   const result = await tool.execute(
