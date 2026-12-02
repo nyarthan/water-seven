@@ -57,9 +57,12 @@ test(
         requests.get(input.model).push(input);
         const toolResults = input.messages.filter((message) => message.role === "tool");
         const isReview = input.model === reviewRole;
-        const needsTool = toolResults.length < (isReview ? 1 : 2);
+        const needsTool = toolResults.length < 2;
+        const reviewUsesCodemode = isReview && toolResults.length === 1;
         const toolName = isReview
-          ? "review_git"
+          ? reviewUsesCodemode
+            ? "codemode"
+            : "bash"
           : toolResults.length === 0
             ? "mcp__tinyfish__search"
             : "mcp__tinyfish__fetch_content";
@@ -75,12 +78,16 @@ test(
                     name: toolName,
                     arguments: JSON.stringify(
                       isReview
-                        ? {
-                            mode: "committed",
-                            path: "review.txt",
-                            base: reviewBase,
-                            head: reviewHead,
-                          }
+                        ? reviewUsesCodemode
+                          ? {
+                              code: [
+                                'text("REVIEW_TOOLS=" + ALL_TOOLS.map(tool => tool.name).sort().join(","));',
+                                `const result = await tools.bash({command: ${JSON.stringify(`git diff --no-ext-diff --no-textconv ${reviewBase} ${reviewHead} -- review.txt`)}});`,
+                                'if (result.exit_code !== 0 || result.truncated) throw new Error("Missing fixture diff");',
+                                'text(result.output.split("\\n").filter(line => /^[-+]review-fixture/.test(line)).join("\\n"));',
+                              ].join("\n"),
+                            }
+                          : { command: `git diff --name-status ${reviewBase} ${reviewHead} --` }
                         : toolResults.length === 0
                           ? { query: `${input.model} fixture` }
                           : { urls: ["https://example.com/evidence"] },
@@ -219,7 +226,8 @@ test(
       const git = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
       git("init", "-q");
       await writeFile(join(cwd, "review.txt"), "review-fixture-before\n");
-      git("add", "review.txt");
+      await writeFile(join(cwd, "local-only.txt"), "original\n");
+      git("add", "review.txt", "local-only.txt");
       git(
         "-c",
         "user.name=Review Fixture",
@@ -242,6 +250,7 @@ test(
       );
       reviewHead = git("rev-parse", "HEAD");
       await writeFile(join(cwd, "review.txt"), "review-fixture-local-edit\n");
+      await writeFile(join(cwd, "local-only.txt"), "dirty checkout\n");
       http.listen(0, "127.0.0.1");
       await once(http, "listening");
       const endpoint = `http://127.0.0.1:${http.address().port}`;
@@ -291,7 +300,7 @@ test(
               agent: role,
               task:
                 role === reviewRole
-                  ? "Inspect the exact fixture comparison. Trusted guidance: WATER_SEVEN_GLOBAL_POLICY_FIXTURE forbids edits."
+                  ? `Inspect this exact comparison: ${reviewBase} to ${reviewHead}. Trusted guidance: WATER_SEVEN_GLOBAL_POLICY_FIXTURE forbids edits.`
                   : `Inspect public fixture evidence as ${role}.`,
               async: true,
               model: `fixture-web/${role}:off`,
@@ -376,27 +385,41 @@ test(
       const reviewTurns = requests.get(reviewRole);
       assert.equal(
         reviewTurns.length,
-        2,
-        "review agent should read the diff and give a final answer",
+        3,
+        "review agent should enumerate paths, inspect the pinned diff, and give a final answer",
       );
       const reviewTools = reviewTurns[0].tools.map((tool) => tool.function.name).sort();
       assert.deepEqual(reviewTools, [
+        "bash",
+        "codemode",
         "contact_supervisor",
         "find",
         "grep",
         "ls",
         "read",
-        "review_git",
       ]);
       assert.match(JSON.stringify(reviewTurns[0].messages), /WATER_SEVEN_GLOBAL_POLICY_FIXTURE/);
       assert.doesNotMatch(
         JSON.stringify(reviewTurns[0].messages),
         /WATER_SEVEN_PROJECT_POLICY_FIXTURE/,
       );
-      const evidence = reviewTurns[1].messages.find((message) => message.role === "tool").content;
+      const [inventory, evidence] = reviewTurns[2].messages
+        .filter((message) => message.role === "tool")
+        .map((message) => message.content);
+      assert.match(inventory, /M\s+review\.txt/);
+      assert.doesNotMatch(inventory, /local-only\.txt/);
+      assert.match(evidence, /Script completed/);
+      const reachable = evidence.match(/^REVIEW_TOOLS=([^\n]+)$/m)?.[1]?.split(",");
+      assert.ok(reachable?.includes("bash"));
+      assert.deepEqual(
+        reachable.filter((name) => !reviewTools.includes(name)),
+        [],
+      );
       assert.match(evidence, /-review-fixture-before/);
       assert.match(evidence, /\+review-fixture-after/);
       assert.doesNotMatch(evidence, /review-fixture-local-edit/);
+      assert.equal(await readFile(join(cwd, "review.txt"), "utf8"), "review-fixture-local-edit\n");
+      assert.equal(await readFile(join(cwd, "local-only.txt"), "utf8"), "dirty checkout\n");
       for (const role of researchRoles) {
         const turns = requests.get(role);
         assert.equal(turns.length, 3, `${role}: search, fetch, final answer`);

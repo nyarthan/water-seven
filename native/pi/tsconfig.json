@@ -9,5 +9,5 @@
   "compilerOptions": {
     "skipLibCheck": true
   },
-  "include": ["./agents/tools", "./extensions"]
+  "include": ["./extensions"]
 }

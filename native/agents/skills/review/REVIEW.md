@@ -4,7 +4,7 @@ Start with the complete preparation handoff. If the user asked for preparation o
 
 ## Discover candidates
 
-Read trusted project guidance for the target; for a proposed change, use the baseline version of guidance modified by that change. Pass the same handoff and applicable global and trusted project guidance to every worker. The Pi review profile does not inherit checkout instructions automatically, so a proposed change to them does not govern its own review. Give fresh workers one lens or a related group of lenses; keep them independent. On Pi, use the Water Seven `reviewer` profile with the repository root as its working directory. Check that the exact comparison is accessible: `review_git` uses local objects and does not fetch. If the PR revisions or other required evidence are unavailable, report the gap rather than reviewing the current checkout as a substitute.
+Read trusted project guidance for the target; for a proposed change, use the baseline version of guidance modified by that change. Pass the same handoff and applicable global and trusted project guidance to every worker. The Pi review profile does not inherit checkout instructions automatically, so a proposed change to them does not govern its own review. Give fresh workers one lens or a related group of lenses; keep them independent. On Pi, use the Water Seven `reviewer` profile with the repository root as its working directory. The reviewer can use Bash for ordinary read-only Git inspection, including getting the changed-path inventory on demand. Check that the exact comparison is accessible locally; do not fetch as part of review. If the PR revisions or other required evidence are unavailable, report the gap rather than reviewing the current checkout as a substitute.
 
 Cover these three lenses. For a small, low-risk change, one pass can cover all three. For substantial changes, run them independently in parallel; judge by behavior and affected contracts, not line count.
 
@@ -31,7 +31,7 @@ Each pass returns candidates and coverage gaps, not a final verdict. Ask for the
 
 ## Verify candidates
 
-Group duplicates by root cause. For each distinct candidate, trace the cited change and affected code path; look for guards, caller invariants, or tests that disprove it. Verify that the change introduces the issue, makes it reachable, or materially worsens it. A complete source trace can suffice. Run focused checks only when authorized and safe; distinguish checks executed from static inspection.
+Group duplicates by root cause. For each distinct candidate, trace the cited change and affected code path; look for guards, caller invariants, or tests that disprove it. Verify that the change introduces the issue, makes it reachable, or materially worsens it. For a claimed regression, cite the violated requirement, caller dependency, or established contract. A complete source trace can prove what changed; it does not, by itself, prove that the old behavior was required. Run focused checks only when authorized and safe; distinguish checks executed from static inspection.
 
 Verify small or already-local claims in the main session. When candidates require several independent investigations, optionally fan out to fresh `reviewer` verifiers that did not propose those candidates. Group candidates by shared code or evidence, not one launch per finding. Pass each group the exact comparison, candidate IDs, claims, and citations. Ask for **supported**, **disproved**, or **unresolved** for each ID, with short evidence, not raw diffs or logs.
 
@@ -39,6 +39,6 @@ The parent owns the assessment. Resolve conflicting conclusions and spot-check p
 
 ## Report
 
-Lead with **Needs changes**, **No blocking findings**, or **Review incomplete**. A material coverage gap rules out a clean assessment. Order verified findings by **Blocker**, **Should fix**, and **Optional**; give a precise location, a concrete consequence, and the smallest useful next step. Separate questions and verification gaps, and state what was inspected or actually run. When nothing qualifies, say **No findings** and keep the scope and limits short.
+Lead with **Needs changes**, **No blocking findings**, or **Review incomplete**. A material coverage gap rules out a clean assessment. Order verified findings by **Blocker**, **Should fix**, and **Optional**; give a precise location, a concrete consequence, and the smallest useful next step. Separate questions and verification gaps, and state what was inspected or actually run. If a changed behavior is worth the user's attention but no violated contract is established, report it as a non-blocking observation or question, not a defect. When nothing qualifies, say **No findings** and keep the scope and limits short.
 
 An assessment is not an approval. Stop after the chat report; posting comments, requesting changes, or making fixes needs separate authorization.
