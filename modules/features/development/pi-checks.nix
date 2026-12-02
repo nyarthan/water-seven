@@ -126,6 +126,7 @@
             jq -e '.packages == ["node_modules/@ff-labs/pi-fff", "node_modules/pi-subagents"]' ${piSettings} >/dev/null
             jq -e '.defaultTools == ["+codemode", "+tool_search"]' ${piSettings} >/dev/null
             jq -e '.subagents.defaultInheritGlobalContext == true' ${piSettings} >/dev/null
+            jq -e '.subagents.agentExcludeDirs == ["~/.agents/skills-bkp"]' ${piSettings} >/dev/null
             diff -r "$source/agents" ${piAgents}
             jq -e '.codemode == {"inlineBudget": 1500, "mode": "on"}' ${piSettings} >/dev/null
             ${lib.optionalString (piMcp != null) ''

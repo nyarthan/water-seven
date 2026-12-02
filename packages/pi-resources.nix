@@ -19,6 +19,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       ../native/pi/package.json
       ../native/pi/pnpm-lock.yaml
       ../native/pi/pnpm-workspace.yaml
+      ../native/pi/settings.json
       ../native/pi/themes
       ../native/pi/tsconfig.json
     ];

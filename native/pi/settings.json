@@ -15,7 +15,8 @@
   ],
   "packages": ["node_modules/@ff-labs/pi-fff", "node_modules/pi-subagents"],
   "subagents": {
-    "defaultInheritGlobalContext": true
+    "defaultInheritGlobalContext": true,
+    "agentExcludeDirs": ["~/.agents/skills-bkp"]
   },
   "defaultTools": ["+codemode", "+tool_search"],
   "codemode": {

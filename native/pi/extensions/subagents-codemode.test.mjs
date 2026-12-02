@@ -66,7 +66,7 @@ test("vendored agents account for every pinned builtin and retain upstream prove
 
 // Exercise the real packaged extension and codemode, without model requests or child launches.
 test(
-  "subagents honor managed summary rendering and remain callable from codemode",
+  "subagents keep the guide and catalog free of archived skills and honor managed defaults",
   { timeout: 30_000 },
   async () => {
     const root = await mkdtemp(join(tmpdir(), "pi-subagents-codemode-test-"));
@@ -91,13 +91,27 @@ test(
         join(agentDir, "extensions", "subagent", "config.json"),
       );
       await cp(agentDirectory, join(agentDir, "agents"), { recursive: true });
+      for (const name of ["workmux", "coordinator", "worktree", "playwright-skill"]) {
+        const directory = join(root, ".agents", "skills-bkp", name);
+        await mkdir(directory, { recursive: true });
+        await writeFile(
+          join(directory, "SKILL.md"),
+          `---\nname: ${name}\ndescription: Archived skill, not an available agent\ndisable-model-invocation: true\n---\nArchived instructions.\n`,
+        );
+      }
+      await writeFile(
+        join(root, ".agents", "local-agent.md"),
+        "---\nname: local-agent\ndescription: Intentional user agent outside the backup\n---\nAnswer the assigned question.\n",
+      );
+      const managedSettings = JSON.parse(
+        await readFile(new URL("../settings.json", import.meta.url), "utf8"),
+      );
       await writeFile(
         join(agentDir, "settings.json"),
-        JSON.stringify({
-          subagents: { defaultInheritGlobalContext: true },
-        }),
+        JSON.stringify({ subagents: managedSettings.subagents }),
       );
       let capabilities;
+      let guide;
       const faux = fauxProvider({
         provider: "water-seven-subagents-test",
         models: [{ id: "local" }],
@@ -147,9 +161,9 @@ test(
           (pi) => {
             pi.registerProvider(faux.provider);
             pi.on("tool_result", (event) => {
-              if (event.toolName === "subagent" && event.details?.agentCapabilities) {
-                capabilities = event.details.agentCapabilities;
-              }
+              if (event.toolName !== "subagent") return;
+              if (event.details?.agentCapabilities) capabilities = event.details.agentCapabilities;
+              if (event.details?.guide) guide = event.details.guide;
             });
             pi.on("session_start", () => pi.setActiveTools([...pi.getActiveTools(), "codemode"]));
           },
@@ -202,10 +216,16 @@ test(
       for (const result of results) assert.ok(!result.isError, JSON.stringify(result.content));
       const text = (result) => result.content.map((block) => block.text ?? "").join("\n");
       assert.match(text(results[0]), /subagent guide/);
-      const names = (await readdir(agentDirectory))
-        .filter((name) => name.endsWith(".md"))
-        .map((name) => name.slice(0, -3))
-        .sort();
+      const names = [
+        ...(await readdir(agentDirectory))
+          .filter((name) => name.endsWith(".md"))
+          .map((name) => name.slice(0, -3)),
+        "local-agent",
+      ].sort();
+      assert.deepEqual(
+        guide.agents.slice().sort(),
+        names.filter((name) => !name.endsWith("-writer")),
+      );
       assert.deepEqual(capabilities.agents.map((agent) => agent.name).sort(), names);
       assert.ok(capabilities.agents.every((agent) => agent.source === "user"));
       for (const name of ["researcher", "evidence-auditor"]) {
