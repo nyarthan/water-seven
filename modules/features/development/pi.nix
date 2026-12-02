@@ -53,6 +53,10 @@ in
                 source = ../../../native/pi/keybindings.json;
                 force = true;
               };
+              ".pi/agent/agents" = {
+                source = "${piResources}/agents";
+                force = true;
+              };
               ".pi/agent/extensions" = {
                 source = "${piResources}/extensions";
                 force = true;

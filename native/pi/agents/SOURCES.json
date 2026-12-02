@@ -1,0 +1,86 @@
+{
+  "repository": "https://github.com/nicobailon/pi-subagents",
+  "revision": "bee7e4b9e30f787282a0a95d39ea52ba4464bc4c",
+  "directory": "agents",
+  "license": "MIT",
+  "files": {
+    "claude-code-writer.md": {
+      "sha256": "179b7fa1b4853dfe480ab0aef0a8f6686163c518d621d857aac415833671d9ad",
+      "modified": false
+    },
+    "claude-code.md": {
+      "sha256": "20598e6ce3754a88fecc90d2dc26af48672cb13892b37ebb2616045931983e0c",
+      "modified": false
+    },
+    "codex-exec-writer.md": {
+      "sha256": "46ec67ee5e69a71ec76747ea67c782b884c472fd96781c9e91abc750c942633a",
+      "modified": false
+    },
+    "codex-exec.md": {
+      "sha256": "768fb852b33a649516557a2ca651fc19221481e85c0ab2c3b5a67cc9da15b36c",
+      "modified": false
+    },
+    "cursor-agent-writer.md": {
+      "sha256": "06165680edd050c1fd80f5ca90219cb315f6cda8bb150a7120d1452b9f0d1a86",
+      "modified": false
+    },
+    "cursor-agent.md": {
+      "sha256": "fdb9ef25dca0c119881ceb0f7f4e35206a6bfe5f801d34054d847e5c6a44f84e",
+      "modified": false
+    },
+    "delegate.md": {
+      "sha256": "d00beec4247404b343d22532988aeec0051cefd1c7b18f2e2ede9249ab02e99d",
+      "modified": false
+    },
+    "evidence-auditor.md": {
+      "sha256": "a57db5a6132ee006444b8baa6a06cbb4b0e2613a89f98550213fe4ae5c4a7c5c",
+      "modified": true,
+      "changes": [
+        "Use native TinyFish MCP search and fetch instead of pi-web-access tools.",
+        "Replace automated source-check calls with direct source inspection and evidence judgments.",
+        "Default to background execution for the research tool setup."
+      ]
+    },
+    "oracle.md": {
+      "sha256": "3cd267c91f73e47f107d93d3fada29969b0140041d62a41f997b0854a126e09c",
+      "modified": true,
+      "formattingOnly": true,
+      "changes": [
+        "Normalize Markdown formatting; instructions and frontmatter are otherwise unchanged."
+      ]
+    },
+    "researcher.md": {
+      "sha256": "ff9492cf9ee60d9e7e96a34a525d64c7198ba95f6d3fcf480bc71501069cbc96",
+      "modified": true,
+      "changes": [
+        "Use native TinyFish MCP search and fetch instead of pi-web-access tools.",
+        "Replace automated source-check calls with direct source inspection and evidence judgments.",
+        "Default to background execution for the research tool setup."
+      ]
+    },
+    "reviewer.md": {
+      "sha256": "6cc1e874eebfb97d2273d9432aa84e8ecf10295d6002853c3a404e4c8959fd63",
+      "modified": true,
+      "formattingOnly": true,
+      "changes": [
+        "Normalize Markdown formatting; instructions and frontmatter are otherwise unchanged."
+      ]
+    },
+    "scout.md": {
+      "sha256": "99c4d4b81b428c1a8fdd7c93ee23d5aab7cebe198837a9ebb2669a11a86f46ba",
+      "modified": true,
+      "formattingOnly": true,
+      "changes": [
+        "Normalize Markdown formatting; instructions and frontmatter are otherwise unchanged."
+      ]
+    },
+    "worker.md": {
+      "sha256": "2c3dcbebd084e744c70515ddad0a87d8d4795f477967e5fe9fdefbcb3de7f26a",
+      "modified": true,
+      "formattingOnly": true,
+      "changes": [
+        "Normalize Markdown formatting; instructions and frontmatter are otherwise unchanged."
+      ]
+    }
+  }
+}

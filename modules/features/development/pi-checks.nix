@@ -21,6 +21,7 @@
           piSettings = home.home.file.".pi/agent/settings.json".source;
           piKeybindings = home.home.file.".pi/agent/keybindings.json".source;
           piMcp = lib.attrByPath [ ".pi/agent/mcp.json" "source" ] null home.home.file;
+          piAgents = home.home.file.".pi/agent/agents".source;
           piExtensions = home.home.file.".pi/agent/extensions".source;
           piNodeModules = home.home.file.".pi/agent/node_modules".source;
           piThemes = home.home.file.".pi/agent/themes".source;
@@ -99,6 +100,7 @@
 
         assert lib.assertMsg (
           home.home.file ? ".pi/agent/settings.json"
+          && home.home.file ? ".pi/agent/agents"
           && home.home.file ? ".pi/agent/extensions"
           && home.home.file ? ".pi/agent/node_modules"
           && ((home.home.file ? ".pi/agent/mcp.json") == (mcpServerNames != [ ]))
@@ -123,6 +125,8 @@
             jq -e '.enabledModels == ["openai-codex/gpt-6.2-astra", "openai-codex/gpt-6.2-sol", "openai-codex/gpt-6.1-terra", "openai-codex-work/gpt-6.2-astra", "openai-codex-work/gpt-6.2-sol", "openai-codex-work/gpt-6.1-terra"]' ${piSettings} >/dev/null
             jq -e '.packages == ["node_modules/@ff-labs/pi-fff", "node_modules/pi-subagents"]' ${piSettings} >/dev/null
             jq -e '.defaultTools == ["+codemode", "+tool_search"]' ${piSettings} >/dev/null
+            jq -e '.subagents.defaultInheritGlobalContext == true' ${piSettings} >/dev/null
+            diff -r "$source/agents" ${piAgents}
             jq -e '.codemode == {"inlineBudget": 1500, "mode": "on"}' ${piSettings} >/dev/null
             ${lib.optionalString (piMcp != null) ''
               jq -e '.mcpServers | type == "object" and length > 0' ${piMcp} >/dev/null
@@ -136,6 +140,7 @@
             test -f ${piNodeModules}/@ff-labs/pi-fff/src/index.ts
             jq -e '.pi.extensions == ["./index.ts"]' ${piNodeModules}/pi-subagents/package.json >/dev/null
             test -f ${piNodeModules}/pi-subagents/index.ts
+            jq -e '. == {inlineToolDisplay: "summary", fleetView: true, fleetViewPlacement: "belowEditor", asyncWidget: true, asyncWidgetCollapsed: false, asyncWidgetLayout: "rows"}' ${piExtensions}/subagent/config.json >/dev/null
 
             node --test \
               "${piExtensions}/codex-accounts.test.mjs" \
@@ -143,12 +148,16 @@
             ${lib.optionalString hasWebTools ''
               PI_TEST_SDK_MODULE=${piPackage}/lib/node_modules/pi-monorepo/dist/index.js \
               PI_TEST_MCP_CONFIG=${piMcp} \
-                node --test ${./pi-web.test.mjs}
+              PI_TEST_SETTINGS=${piSettings} \
+              PI_TEST_AGENTS_DIR=${piAgents} \
+              PI_TEST_SUBAGENTS_EXTENSION=${piNodeModules}/pi-subagents/index.ts \
+                node --test ${./pi-web.test.mjs} ${./pi-research-agents.test.mjs}
               test "$(${lib.getExe browsePackage} --version)" = "${browsePackage.version}"
             ''}
             export HOME="$TMPDIR/home"
             export XDG_CONFIG_HOME="$HOME/.config"
             mkdir -p "$HOME/.pi/agent"
+            ln -s ${piAgents} "$HOME/.pi/agent/agents"
             ln -s ${piExtensions} "$HOME/.pi/agent/extensions"
             ln -s ${piKeybindings} "$HOME/.pi/agent/keybindings.json"
             ln -s ${piNodeModules} "$HOME/.pi/agent/node_modules"

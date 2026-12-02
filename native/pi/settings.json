@@ -14,6 +14,9 @@
     "openai-codex-work/gpt-6.1-terra"
   ],
   "packages": ["node_modules/@ff-labs/pi-fff", "node_modules/pi-subagents"],
+  "subagents": {
+    "defaultInheritGlobalContext": true
+  },
   "defaultTools": ["+codemode", "+tool_search"],
   "codemode": {
     "mode": "on",

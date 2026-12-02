@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { copyFile, cp, mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,9 +21,52 @@ import {
   SettingsManager,
 } from "@earendil-works/pi-coding-agent";
 
+const agentDirectory = new URL("../agents/", import.meta.url);
+
+test("vendored agents account for every pinned builtin and retain upstream provenance", async () => {
+  const sources = JSON.parse(await readFile(new URL("SOURCES.json", agentDirectory), "utf8"));
+  const upstreamDirectory = new URL("./agents/", import.meta.resolve("pi-subagents"));
+  const markdownFiles = async (directory) =>
+    (await readdir(directory)).filter((name) => name.endsWith(".md")).sort();
+  const names = await markdownFiles(upstreamDirectory);
+  assert.deepEqual(await markdownFiles(agentDirectory), names);
+  assert.deepEqual(Object.keys(sources.files).sort(), names);
+  const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(
+    manifest.dependencies["pi-subagents"],
+    `github:nicobailon/pi-subagents#${sources.revision}`,
+  );
+  for (const name of names) {
+    const upstream = await readFile(new URL(name, upstreamDirectory), "utf8");
+    const local = await readFile(new URL(name, agentDirectory), "utf8");
+    assert.equal(
+      createHash("sha256").update(upstream).digest("hex"),
+      sources.files[name].sha256,
+      name,
+    );
+    if (!sources.files[name].modified) assert.equal(local, upstream, name);
+    else if (sources.files[name].formattingOnly) {
+      const formatted = execFileSync("oxfmt", ["--stdin-filepath", name], {
+        input: upstream,
+        encoding: "utf8",
+      });
+      assert.equal(local, formatted, name);
+    } else {
+      assert.ok(["researcher.md", "evidence-auditor.md"].includes(name));
+      assert.doesNotMatch(local, /web_search|get_search_content|source_check|pi-web-access/);
+      assert.match(local, /mcp:tinyfish\/search, mcp:tinyfish\/fetch_content/);
+      assert.match(local, /^async: true$/m);
+    }
+  }
+  assert.equal(
+    await readFile(new URL("LICENSE", agentDirectory), "utf8"),
+    await readFile(new URL("./LICENSE", import.meta.resolve("pi-subagents")), "utf8"),
+  );
+});
+
 // Exercise the real packaged extension and codemode, without model requests or child launches.
 test(
-  "subagents are callable from codemode without the old activation tool",
+  "subagents honor managed summary rendering and remain callable from codemode",
   { timeout: 30_000 },
   async () => {
     const root = await mkdtemp(join(tmpdir(), "pi-subagents-codemode-test-"));
@@ -40,7 +85,19 @@ test(
     let session;
     try {
       await mkdir(cwd);
-      await mkdir(agentDir);
+      await mkdir(join(agentDir, "extensions", "subagent"), { recursive: true });
+      await copyFile(
+        new URL("./subagent/config.json", import.meta.url),
+        join(agentDir, "extensions", "subagent", "config.json"),
+      );
+      await cp(agentDirectory, join(agentDir, "agents"), { recursive: true });
+      await writeFile(
+        join(agentDir, "settings.json"),
+        JSON.stringify({
+          subagents: { defaultInheritGlobalContext: true },
+        }),
+      );
+      let capabilities;
       const faux = fauxProvider({
         provider: "water-seven-subagents-test",
         models: [{ id: "local" }],
@@ -56,7 +113,15 @@ test(
           return script('return await tools.subagent({ action: "guide" });');
         },
         () =>
-          script('return await tools.subagent({ action: "list", options: { search: "worker" } });'),
+          script(
+            'return await tools.subagent({ action: "list", options: { capabilities: true } });',
+          ),
+        ...["researcher", "evidence-auditor", "worker", "advisor"].map(
+          (agent) => () =>
+            script(
+              `return await tools.subagent({ action: "get", agent: ${JSON.stringify(agent)} });`,
+            ),
+        ),
         () =>
           script(`try {
   await tools.subagent({ action: "wait", all: true });
@@ -81,12 +146,38 @@ test(
           createCodemodeExtension({ models: false }),
           (pi) => {
             pi.registerProvider(faux.provider);
+            pi.on("tool_result", (event) => {
+              if (event.toolName === "subagent" && event.details?.agentCapabilities) {
+                capabilities = event.details.agentCapabilities;
+              }
+            });
             pi.on("session_start", () => pi.setActiveTools([...pi.getActiveTools(), "codemode"]));
           },
         ],
       });
       await resourceLoader.reload();
-      assert.deepEqual(resourceLoader.getExtensions().errors, []);
+      const extensions = resourceLoader.getExtensions();
+      assert.deepEqual(extensions.errors, []);
+      const subagentTool = extensions.extensions
+        .map((extension) => extension.tools.get("subagent")?.definition)
+        .find(Boolean);
+      assert.equal(typeof subagentTool?.renderResult, "function");
+      const summary = subagentTool
+        .renderResult(
+          {
+            content: [{ type: "text", text: "First result line\nSecond result line" }],
+            details: {
+              mode: "single",
+              results: [{ index: 0, agent: "worker", task: "Fixture", exitCode: 0 }],
+            },
+          },
+          { expanded: true, isPartial: false },
+          { fg: (_color, text) => text, bold: (text) => text },
+          { state: {}, isError: false },
+        )
+        .render(100);
+      assert.equal(summary.length, 1, "summary must stay one row even when expanded");
+      assert.match(summary[0], /worker.*completed/);
       const modelRuntime = await ModelRuntime.create({
         authPath: join(agentDir, "auth.json"),
         modelsPath: join(agentDir, "models.json"),
@@ -107,12 +198,30 @@ test(
       const results = session.messages.filter(
         (message) => message.role === "toolResult" && message.toolName === "codemode",
       );
-      assert.equal(results.length, 3);
+      assert.equal(results.length, 7);
       for (const result of results) assert.ok(!result.isError, JSON.stringify(result.content));
       const text = (result) => result.content.map((block) => block.text ?? "").join("\n");
       assert.match(text(results[0]), /subagent guide/);
-      assert.match(text(results[1]), /worker/);
-      assert.match(text(results[2]), /wait.*cannot run from a codemode script/);
+      const names = (await readdir(agentDirectory))
+        .filter((name) => name.endsWith(".md"))
+        .map((name) => name.slice(0, -3))
+        .sort();
+      assert.deepEqual(capabilities.agents.map((agent) => agent.name).sort(), names);
+      assert.ok(capabilities.agents.every((agent) => agent.source === "user"));
+      for (const name of ["researcher", "evidence-auditor"]) {
+        const agent = capabilities.agents.find((entry) => entry.name === name);
+        assert.deepEqual(agent.tools.mcpDirectTools, ["tinyfish/search", "tinyfish/fetch_content"]);
+        assert.equal(agent.execution.defaultAsync, true);
+        assert.equal(agent.tools.ambient, false);
+        assert.ok(!agent.tools.names.includes("bash"));
+        assert.ok(!agent.tools.names.includes("write") || name === "researcher");
+      }
+      for (const result of results.slice(2, 6)) {
+        assert.match(text(result), /Inherit project context: true/);
+        assert.match(text(result), /Inherit global context: true/);
+      }
+      assert.ok(text(results[5]).includes("Agent: oracle (user)"));
+      assert.match(text(results[6]), /wait.*cannot run from a codemode script/);
     } finally {
       if (session) {
         await session.extensionRunner.emit({ type: "session_shutdown", reason: "quit" });

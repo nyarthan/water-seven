@@ -2,7 +2,7 @@
 
 Pi-specific configuration lives here; shared agent policy, skills, and context live in [`../agents/`](../agents/).
 
-Home Manager deploys `settings.json`, `keybindings.json`, `extensions/`, and `themes/` from this directory into `~/.pi/agent`. It generates the host-selected `mcp.json` from [`modules/features/development/pi.nix`](../../modules/features/development/pi.nix) and deploys the shared global policy as `AGENTS.md`. These resources are declarative and read-only after activation. Change them in Water Seven and rebuild rather than saving persistent changes through Pi's interactive configuration screens.
+Home Manager deploys `settings.json`, `keybindings.json`, `agents/`, `extensions/`, and `themes/` from this directory into `~/.pi/agent`. It generates the host-selected `mcp.json` from [`modules/features/development/pi.nix`](../../modules/features/development/pi.nix) and deploys the shared global policy as `AGENTS.md`. These resources are declarative and read-only after activation. Change them in Water Seven and rebuild rather than saving persistent changes through Pi's interactive configuration screens.
 
 Pi continues to own mutable runtime state such as authentication, MCP OAuth tokens, sessions, project trust decisions, model metadata, caches, and package downloads.
 
@@ -18,7 +18,13 @@ Outside Rex, it runs no command and adds no context. Missing, failing, or unresp
 
 The new `subagent` tool is callable directly or through `tools.subagent(...)` in codemode. Its first call returns the guide; `subagents_enable` and the old bundled `pi-subagents` skill are gone. Codemode launches run asynchronously, and blocking waits or operations requiring interactive confirmation must be called directly.
 
-After rebuilding and restarting Pi, ask “Use reviewer to review this diff” or run `/subagents-doctor` to check the setup. Delegation uses additional model requests. Subagent configuration and run state remain mutable Pi runtime state, not declarative resources.
+All 13 built-in agent definitions from the pinned commit are copied into [`agents/`](agents/) and deployed as user agents in `~/.pi/agent/agents/`, so their instructions live in this repository and shadow bundled definitions. Seven are byte-for-byte copies and four have formatting-only changes; `researcher` and `evidence-auditor` use native TinyFish MCP search/fetch and direct source inspection instead of the upstream web-tool package. They default to background execution and do not receive Browse or other MCP tools. The auditor remains read-only. Source hashes and local adaptations are recorded in [`agents/SOURCES.json`](agents/SOURCES.json), with the upstream license alongside the files. Review upstream changes explicitly when updating the package; project agent definitions can still override these user agents.
+
+Fresh agents inherit both repository instructions and the shared global `AGENTS.md` through `subagents.defaultInheritGlobalContext`. This propagates our authorization and privacy policy without copying it into every prompt; it does not enable skill inheritance, add tools, or create a sandbox. Forked agents already inherit the parent system prompt. The external CLI profiles retain their upstream runner contracts and prerequisites; copying a profile does not install or authenticate its CLI.
+
+Display preferences are managed in [`extensions/subagent/config.json`](extensions/subagent/config.json): chat results use static summary rows, while the unfolded async widget shows one row per run and FleetView remains below the input. Summary results do not expand with Ctrl+O; `/subagents-fleet` still opens the detailed inspector. These settings are deployed read-only with the other extensions; change them here and rebuild, then restart Pi.
+
+After rebuilding and restarting Pi, ask “Use reviewer to review this diff” or run `/subagents-doctor` to check the setup. Delegation uses additional model requests. Subagent run state remains mutable Pi runtime state, not a declarative resource.
 
 ## OpenAI accounts
 
@@ -62,7 +68,7 @@ Do not run `browse install`, `browse uninstall`, or a global npm installer: Wate
 
 [TinyFish](https://docs.tinyfish.ai/mcp-integration) exposes only `search` and `fetch_content`. All other tools, including future additions, are hidden from Pi's MCP interface; this is not an account-level authorization boundary. Search finds URLs, while fetch extracts full page content. Queries and fetched URLs go to TinyFish, and account limits and billing still apply. Use Browse when interaction or existing browser authentication is needed.
 
-The host checks exercise the deployed Pi SDK and real Browse MCP catalog against isolated runtime directories. TinyFish search/fetch use a loopback fixture; tests verify that other tools cannot be discovered or called, without touching personal browser profiles, using real credentials, or making paid model requests.
+The host checks exercise the deployed Pi SDK and real Browse MCP catalog against isolated runtime directories. TinyFish search/fetch use a loopback fixture; tests verify that other tools cannot be discovered or called, without touching personal browser profiles, using real credentials, or making paid model requests. Both research profiles also run as real background children against a loopback model to verify their MCP tool restrictions and global/project policy inheritance.
 
 ### SonarQube token on macOS
 

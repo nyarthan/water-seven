@@ -5,6 +5,7 @@
   pnpmConfigHook,
   pnpm_11,
   nodejs_24,
+  oxfmt,
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "water-seven-pi-resources";
@@ -13,6 +14,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   src = lib.fileset.toSource {
     root = ../native/pi;
     fileset = lib.fileset.unions [
+      ../native/pi/agents
       ../native/pi/extensions
       ../native/pi/package.json
       ../native/pi/pnpm-lock.yaml
@@ -31,6 +33,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   nativeBuildInputs = [
     nodejs_24
+    oxfmt
     pnpmConfigHook
     pnpm_11
   ];
@@ -46,7 +49,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   installPhase = ''
     runHook preInstall
     mkdir -p "$out"
-    cp -R extensions themes node_modules package.json "$out/"
+    cp -R agents extensions themes node_modules package.json "$out/"
     runHook postInstall
   '';
 })
