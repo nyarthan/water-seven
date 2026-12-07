@@ -145,7 +145,7 @@
             test -f ${piNodeModules}/@ff-labs/pi-fff/src/index.ts
             jq -e '.pi.extensions == ["./index.ts"]' ${piNodeModules}/pi-subagents/package.json >/dev/null
             test -f ${piNodeModules}/pi-subagents/index.ts
-            jq -e '. == {inlineToolDisplay: "summary", fleetView: true, fleetViewPlacement: "belowEditor", asyncWidget: true, asyncWidgetCollapsed: false, asyncWidgetLayout: "rows"}' ${piExtensions}/subagent/config.json >/dev/null
+            jq -e '. == {inlineToolDisplay: "summary", fleetView: true, fleetViewPlacement: "belowEditor", asyncWidget: true, asyncWidgetCollapsed: false, asyncWidgetLayout: "rows", programStatus: false}' ${piExtensions}/subagent/config.json >/dev/null
 
             test ! -e ${piExtensions}/workmux-status.ts
             node --test "${piExtensions}/codex-accounts.test.mjs"

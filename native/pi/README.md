@@ -18,6 +18,8 @@ The `rex-context` extension adapts Rex's session-start hook for Pi. When `REX_BL
 
 Outside Rex, it runs no command and adds no context. Missing, failing, or unresponsive Rex commands are ignored, with a five-second timeout. Context is refreshed on session startup and replacement rather than carried over from a previous terminal.
 
+Only Pi itself reports terminal program status. Subagent runs stay visible in Pi’s widget and FleetView, but do not send status to Rex or other terminals.
+
 ## Subagents
 
 [`pi-subagents`](https://github.com/nicobailon/pi-subagents) is pinned in `package.json` to upstream commit [`bee7e4b`](https://github.com/nicobailon/pi-subagents/commit/bee7e4b9e30f787282a0a95d39ea52ba4464bc4c) for its unreleased codemode support. It is loaded from the Nix-packaged `node_modules` tree alongside `pi-fff`; no separate `pi install` is needed. Return to a pinned npm release once that support is published.

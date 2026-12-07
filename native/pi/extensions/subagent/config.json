@@ -4,5 +4,6 @@
   "fleetViewPlacement": "belowEditor",
   "asyncWidget": true,
   "asyncWidgetCollapsed": false,
-  "asyncWidgetLayout": "rows"
+  "asyncWidgetLayout": "rows",
+  "programStatus": false
 }
