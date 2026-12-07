@@ -19,6 +19,7 @@
     "agentExcludeDirs": ["~/.agents/skills-bkp"]
   },
   "defaultTools": ["+codemode", "+tool_search"],
+  "shellCommandPrefix": "if command -v mise >/dev/null 2>&1 && __pi_mise_env=$(mise hook-env -s bash </dev/null); then\n  eval \"$__pi_mise_env\"\nfi\nunset __pi_mise_env",
   "codemode": {
     "mode": "on",
     "inlineBudget": 1500

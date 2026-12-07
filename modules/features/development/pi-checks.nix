@@ -115,6 +115,7 @@
               pkgs.jq
               pkgs.nodejs_24
               piPackage
+              home.programs.mise.package
             ];
             inherit source;
           }
@@ -172,6 +173,20 @@
             ln -s ${piNodeModules} "$HOME/.pi/agent/node_modules"
             ln -s ${piThemes} "$HOME/.pi/agent/themes"
             cp ${piSettings} "$HOME/.pi/agent/settings.json"
+
+            mkdir -p "$TMPDIR/mise-project/bin" "$TMPDIR/no-mise-project"
+            printf '%s\n' '[env]' 'PI_MISE_TEST = "active"' '_.path = ["./bin"]' > "$TMPDIR/mise-project/mise.toml"
+            misePrefix=$(jq -er .shellCommandPrefix ${piSettings})
+            (
+              cd -P "$TMPDIR/mise-project"
+              MISE_TRUSTED_CONFIG_PATHS="$PWD" bash -ec "$(printf '%s\n' "$misePrefix" \
+                'test "$PI_MISE_TEST" = active && test "''${PATH%%:*}" = "$PWD/bin"')"
+            )
+            (
+              cd "$TMPDIR/no-mise-project"
+              bash -ec "$(printf '%s\n' "$misePrefix" 'test -z "''${PI_MISE_TEST+x}"')"
+            )
+
             PI_OFFLINE=1 pi --help | grep -F -- '--codex-fast'
             PI_OFFLINE=1 pi --help | grep -F -- '--fff-mode'
             printf '%s\n' '{"type":"get_state"}' \
