@@ -3,15 +3,7 @@ let
   username = config.waterSeven.username;
 in
 {
-  modules.nixos.platform = {
-    imports = with config.modules.nixos; [
-      package-policy
-      nix
-      bootstrap
-      ghostty-linux
-      hyprland
-    ];
-
+  modules.nixos = {
     networking = {
       firewall.enable = true;
       networkmanager.enable = true;
@@ -39,14 +31,10 @@ in
     };
 
     security.sudo.wheelNeedsPassword = true;
+  };
 
-    home-manager.users.${username} = {
-      imports = with config.modules.homeManager; [
-        ghostty-linux
-        hyprland
-      ];
-      home.homeDirectory = "/home/${username}";
-      xdg.enable = true;
-    };
+  modules.nixosHome = {
+    home.homeDirectory = "/home/${username}";
+    xdg.enable = true;
   };
 }

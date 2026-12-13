@@ -91,14 +91,14 @@ Use feature-oriented Nix modules with **Tack** dependency pinning and an ordinar
 - Stable nixpkgs is the default package universe.
 - Home Manager is integrated into NixOS and nix-darwin generations.
 - One Git revision, including Tack's lock, pins all hosts.
-- Compose the shared user environment, platform integration, and machine-specific settings at evaluation time. Do not select applications through host roles or profiles.
+- Use the Dendritic pattern: every Nix file under `modules/` is a top-level module. Features contribute directly to shared or platform-specific system and Home Manager modules. Do not select applications through host roles or profiles.
 - Features own their platform implementations and colocated checks. Central code only materializes hosts, collects checks, and handles repository-wide validation.
 - The initial supported systems are `aarch64-darwin`, `aarch64-linux`, and `x86_64-linux`.
 - Individual features may explicitly and locally select a package from nixpkgs-unstable when stable is inadequate.
 - Do not expose a general unstable package namespace throughout the configuration.
 - Allow unfree packages through an explicit allowlist.
 
-The managed user selects one software inventory for notebooks and VMs. Differences require a platform limitation, a concrete operational constraint, or explicit policy. Work/personal switching belongs to each application through native accounts, browser profiles, shell hooks, or Git includes. Host identity is neither device ownership nor a credential-security boundary. Shell, editor, terminal, and interaction behavior remain shared where appropriate.
+The managed user has one software inventory across notebooks and VMs. Differences require a platform limitation, a concrete operational constraint, or explicit policy. Work/personal switching belongs to each application through native accounts, browser profiles, shell hooks, or Git includes. Host identity is neither device ownership nor a credential-security boundary. Shell, editor, terminal, and interaction behavior remain shared where appropriate.
 
 See [the configuration architecture](docs/architecture.md) for the module and check interface.
 

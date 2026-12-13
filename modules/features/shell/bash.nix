@@ -3,7 +3,7 @@ let
   projectsDirectory = config.waterSeven.projectsDirectory;
 in
 {
-  modules.homeManager.bash =
+  modules.home =
     { config, pkgs, ... }:
     let
       checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";

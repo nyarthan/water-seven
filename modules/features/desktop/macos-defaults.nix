@@ -3,7 +3,7 @@ let
   username = config.waterSeven.username;
 in
 {
-  modules.darwin.macos-defaults = {
+  modules.darwin = {
     system.defaults = {
       ActivityMonitor = {
         OpenMainWindow = true;

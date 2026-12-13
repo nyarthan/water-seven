@@ -3,7 +3,7 @@ let
   projectsDirectory = config.waterSeven.projectsDirectory;
 in
 {
-  modules.homeManager.workmux =
+  modules.home =
     {
       config,
       lib,

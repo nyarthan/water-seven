@@ -17,24 +17,42 @@ a flake.
 
 ## Users, platforms, and hosts
 
-A feature contributes deferred modules to `modules.nixos.<feature>`,
-`modules.darwin.<feature>`, and/or `modules.homeManager.<feature>`.
-Related files may contribute to the same feature, such as desktop configuration
-and its UX bindings.
+Water Seven follows the [Dendritic pattern](https://github.com/mightyiam/dendritic#the-pattern).
+One top-level `lib.evalModules` evaluation merges each feature's contributions
+into the deferred modules declared in [`modules/meta/schema.nix`](../modules/meta/schema.nix):
 
-The fleet materializer combines three ordinary modules with integrated Home
-Manager, deriving the machine name from the host declaration:
+| Target | All hosts | NixOS only | macOS only |
+| --- | --- | --- | --- |
+| Operating system | `modules.system` | `modules.nixos` | `modules.darwin` |
+| Home Manager | `modules.home` | `modules.nixosHome` | `modules.darwinHome` |
 
-- [`modules/users/jannis.nix`](../modules/users/jannis.nix) declares the one
-  managed account and selects the shared applications, tools, and preferences.
-  Add a tool to its feature once, not to four host lists. A user selection can
-  require OS configuration as well as Home Manager settings.
-- [`modules/platforms/`](../modules/platforms/) selects the OS and desktop
-  integrations. Features handle platform packaging and architecture limits.
-- [`modules/hosts/`](../modules/hosts/) declares each machine's system, deployment
-  readiness, hardware, and concrete exceptions. For example, only a Mac with
-  an App Store login imports the App Store requests. A fresh VM must activate
-  without signing in.
+Add a feature by contributing to the relevant targets in one file. No
+registration or import list is needed. For example, a shared CLI tool needs
+only a Home Manager contribution:
+
+```nix
+{
+  modules.home = { pkgs, ... }: {
+    home.packages = [ pkgs.jq ];
+  };
+}
+```
+
+The inner module's `pkgs` comes from the host, not the system running checks.
+Multiple files can contribute to one target, as Hyprland and its UX bindings do.
+A platform-specific target adds to the shared one; it does not replace it.
+
+- [`modules/users/jannis.nix`](../modules/users/jannis.nix) defines the managed
+  account, login shell, and Home Manager defaults.
+- [`modules/platforms/`](../modules/platforms/) contributes OS integration and
+  platform-specific Home Manager settings.
+- [`modules/hosts/`](../modules/hosts/) declares each machine's Nix system,
+  deployment readiness, hardware, and concrete exceptions. For example, App
+  Store requests require a signed-in Mac and must not block VM activation.
+
+[`modules/fleet/configurations.nix`](../modules/fleet/configurations.nix)
+builds each host from its system and home targets plus its local `os` module.
+The inventory key supplies the hostname; the Nix system determines the platform.
 
 Work/personal switching belongs to applications: shell hooks, Git includes,
 browser profiles, and application accounts. Device ownership and credential
@@ -47,11 +65,12 @@ under `packages/`. Files outside `modules/` are not automatically imported.
 
 ## Checks
 
-Features contribute a deferred `perSystem` module with `checks.<name>`.
-Check definitions and fixtures live beside the feature they exercise.
+Features contribute `checks` and `packages` directly to the top-level
+configuration for the requested `system`. Check definitions and fixtures live
+beside the feature they exercise.
 
 The `forHosts` helper names checks `<feature>-<host>` and supplies each host on
-the requested system as `{ name, host, os, home }`. A check uses finalized host
+the requested system as `{ name, host, os, home, build }`. A check uses finalized host
 configuration as its test surface. Configuration itself does not read another
 host's finalized configuration. Platform-only checks select their platform
 explicitly; there is no alphabetically chosen representative host.
@@ -65,7 +84,8 @@ explicitly; there is no alphabetically chosen representative host.
 `scripts/check.sh` evaluates all checks, including complete host derivations,
 for every supported system and builds the current system's non-host checks.
 `checks.nix` exposes that same non-host build set for `nix-build checks.nix`.
-Build individual hosts separately on compatible builders. Feature checks use their own native sources and fixtures rather than the whole
+Build individual hosts separately on compatible builders. Feature checks use
+their own native sources and fixtures rather than the whole
 checkout, avoiding unrelated invalidation. Source snapshots exclude local
 `node_modules`, so checks exercise packaged resources rather than an untracked
 local installation.

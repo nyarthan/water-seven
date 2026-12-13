@@ -1,6 +1,6 @@
 { inputs, ... }:
-let
-  nix = { pkgs, ... }: {
+{
+  modules.system = { pkgs, ... }: {
     environment.systemPackages = [
       (import inputs.nixpkgs-unstable { inherit (pkgs.stdenv.hostPlatform) system; }).tack
     ];
@@ -14,8 +14,4 @@ let
       warn-dirty = true;
     };
   };
-in
-{
-  modules.nixos.nix = nix;
-  modules.darwin.nix = nix;
 }

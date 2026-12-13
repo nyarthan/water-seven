@@ -57,7 +57,7 @@ in
 {
   waterSeven.ux.desktop.adapters.hyprland = commands;
 
-  modules.homeManager.hyprland = {
+  modules.nixosHome = {
     xdg.configFile."hypr/water_seven/bindings.lua".text = ''
       -- Generated from the Water Seven UX contract. Do not edit.
       ${renderedBindings}

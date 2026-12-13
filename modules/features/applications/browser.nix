@@ -23,7 +23,7 @@
       };
     in
     {
-      nixos.browser = { pkgs, ... }: {
+      nixos = { pkgs, ... }: {
         environment = {
           systemPackages = [ (pkgs.callPackage ../../../packages/helium.nix { }) ];
           etc = {
@@ -35,7 +35,7 @@
         };
       };
 
-      darwin.browser =
+      darwin =
         { pkgs, ... }:
         let
           extensionPolicyProfile = (pkgs.formats.plist { }).generate "helium-extension-policy.mobileconfig" {
@@ -97,7 +97,7 @@
           ];
         };
 
-      homeManager.browser = {
+      nixosHome = {
         xdg.mimeApps = {
           enable = true;
           defaultApplications = {
@@ -108,7 +108,7 @@
         };
       };
 
-      homeManager.browser-launchers =
+      darwinHome =
         { pkgs, ... }:
         let
           heliumExecutable = "/Applications/Helium.app/Contents/MacOS/Helium";

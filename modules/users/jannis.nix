@@ -1,56 +1,41 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
-  inherit (config) modules;
   username = "jannis";
-
-  userFeatures =
-    features: with features; [
-      account
-      bitwarden
-      browser
-      chrome
-      applications
-    ];
-
-  home = with modules.homeManager; [
-    account
-    bitwarden
-    bash
-    tmux
-    ghostty
-    neovim
-    git
-    workmux
-    agents
-    pi
-    pi-web
-    pi-portal
-    pi-services
-    workstation-tools
-    media
-  ];
 in
 {
   waterSeven.username = username;
 
-  modules.nixos.user = {
-    imports = userFeatures modules.nixos;
-    home-manager.users.${username}.imports = home ++ [ modules.homeManager.browser ];
-  };
+  modules = {
+    system = { pkgs, ... }: {
+      users.users.${username}.shell = pkgs.bashInteractive;
+      programs.bash.enable = true;
+      environment.shells = [ pkgs.bashInteractive ];
+    };
 
-  modules.darwin.user = {
-    imports =
-      userFeatures modules.darwin
-      ++ (with modules.darwin; [
-        git
-        mos
-        utm
-      ]);
-    home-manager.users.${username}.imports =
-      home
-      ++ (with modules.homeManager; [
-        mos
-        browser-launchers
-      ]);
+    nixos.users.users.${username} = {
+      isNormalUser = true;
+      uid = 1000;
+      description = "Jannis";
+      extraGroups = [ "wheel" ];
+    };
+
+    darwin = {
+      users.users.${username}.home = "/Users/${username}";
+
+      # Setup Assistant owns the administrator account, so it must not be in
+      # nix-darwin's knownUsers. Enforce only the declared login shell.
+      system.activationScripts.postActivation.text = lib.mkAfter ''
+        /usr/bin/dscl . -create /Users/${username} UserShell /run/current-system/sw/bin/bash
+      '';
+    };
+
+    home = {
+      home = {
+        inherit username;
+        stateVersion = "26.05";
+        sessionVariables.XDG_PROJECTS_DIR = "$HOME/${config.waterSeven.projectsDirectory}";
+      };
+      programs.home-manager.enable = true;
+    };
   };
 }

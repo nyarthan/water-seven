@@ -1,7 +1,6 @@
 { inputs, ... }:
 {
   waterSeven.hosts.mini-merry = {
-    platform = "nixos";
     system = "aarch64-linux";
     deploymentReady = true;
 

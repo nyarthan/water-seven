@@ -1,7 +1,6 @@
 { inputs, ... }:
 {
   waterSeven.hosts.striker = {
-    platform = "nixos";
     system = "x86_64-linux";
     deploymentReady = true;
 

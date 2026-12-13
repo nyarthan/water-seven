@@ -8,16 +8,8 @@ let
   username = config.waterSeven.username;
 in
 {
-  modules.darwin.platform = {
-    imports = with config.modules.darwin; [
-      inputs.nix-homebrew.darwinModules.nix-homebrew
-      package-policy
-      nix
-      bootstrap
-      ghostty-darwin
-      aerospace
-      macos-defaults
-    ];
+  modules.darwin = {
+    imports = [ inputs.nix-homebrew.darwinModules.nix-homebrew ];
 
     nix.enable = true;
 
@@ -45,18 +37,14 @@ in
       '';
       primaryUser = username;
     };
+  };
 
-    home-manager.users.${username} = {
-      imports = with config.modules.homeManager; [
-        ghostty-darwin
-        aerospace
-      ];
-      home = {
-        homeDirectory = "/Users/${username}";
-        sessionVariables = {
-          LANG = "en_US.UTF-8";
-          LC_CTYPE = "en_US.UTF-8";
-        };
+  modules.darwinHome = {
+    home = {
+      homeDirectory = "/Users/${username}";
+      sessionVariables = {
+        LANG = "en_US.UTF-8";
+        LC_CTYPE = "en_US.UTF-8";
       };
     };
   };

@@ -1,5 +1,5 @@
 {
-  modules.homeManager.git = {
+  modules.home = {
     programs = {
       delta = {
         enable = true;
@@ -66,7 +66,7 @@
     };
   };
 
-  modules.darwin.git = {
+  modules.darwin = {
     waterSeven.bootstrap.followUpSteps = [
       "Git: copy ~/.config/git/identity.example to ~/.config/git/identity and set the private identity."
     ];

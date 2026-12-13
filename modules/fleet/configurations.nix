@@ -12,13 +12,6 @@ let
   nixosHosts = lib.filterAttrs (_: host: host.platform == "nixos") cfg.hosts;
   darwinHosts = lib.filterAttrs (_: host: host.platform == "darwin") cfg.hosts;
 
-  platformMatchesSystem =
-    host:
-    if host.platform == "nixos" then
-      lib.hasSuffix "-linux" host.system
-    else
-      lib.hasSuffix "-darwin" host.system;
-
   mkHost =
     name: host:
     let
@@ -26,15 +19,12 @@ let
       build = if isLinux then inputs.nixpkgs.lib.nixosSystem else inputs.nix-darwin.lib.darwinSystem;
       homeManager =
         if isLinux then inputs.home-manager.nixosModules else inputs.home-manager.darwinModules;
-      features = modules.${host.platform};
     in
-    assert lib.assertMsg (platformMatchesSystem host)
-      "Water Seven host ${name} has platform ${host.platform} but system ${host.system}";
     build {
       modules = [
         homeManager.home-manager
-        features.platform
-        features.user
+        modules.system
+        modules.${host.platform}
         host.os
         {
           networking = {
@@ -49,6 +39,10 @@ let
           home-manager = {
             useGlobalPkgs = true;
             useUserPackages = true;
+            users.${cfg.username}.imports = [
+              modules.home
+              (if isLinux then modules.nixosHome else modules.darwinHome)
+            ];
           };
         }
       ];

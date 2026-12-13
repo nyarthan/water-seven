@@ -1,6 +1,6 @@
 { inputs, lib, ... }:
 {
-  modules.darwin.aerospace =
+  modules.darwin =
     { pkgs, ... }:
     let
       unstable = import inputs.nixpkgs-unstable {

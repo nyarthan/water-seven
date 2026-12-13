@@ -4,7 +4,7 @@ let
   checkout = "/home/${username}/${config.waterSeven.projectsDirectory}/water-seven";
 in
 {
-  modules.nixos.hyprland =
+  modules.nixos =
     { pkgs, ... }:
     let
       session = pkgs.writeShellApplication {
@@ -68,7 +68,7 @@ in
       ];
     };
 
-  modules.homeManager.hyprland = { config, pkgs, ... }: {
+  modules.nixosHome = { config, pkgs, ... }: {
     services.hypridle = {
       enable = true;
       settings = {

@@ -1,5 +1,5 @@
 {
-  modules.darwin.utm = { pkgs, ... }: {
+  modules.darwin = { pkgs, ... }: {
     environment.systemPackages = [ pkgs.utm ];
   };
 }

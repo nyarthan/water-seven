@@ -15,7 +15,7 @@ The managed Unix account and its shared applications, tools, integrations, and p
 NixOS or nix-darwin, responsible for integrating the user environment with the operating system and desktop.
 
 **Feature**:
-A cohesive configuration concern with its platform implementations and colocated checks. Users and platforms compose features.
+A cohesive configuration concern with its platform implementations and colocated checks. Each feature contributes directly to the shared system or user environment, with platform-specific settings where needed.
 _Avoid_: Work/personal profile
 
 **Application context**:

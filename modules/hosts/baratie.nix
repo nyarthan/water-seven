@@ -1,13 +1,12 @@
 { config, ... }:
 {
   waterSeven.hosts.baratie = {
-    platform = "darwin";
     system = "aarch64-darwin";
     deploymentReady = true;
 
     os = {
       # Only request MAS applications on a Mac with an App Store login.
-      imports = [ config.modules.darwin.app-store ];
+      homebrew.masApps."P-touch Editor" = 1453365242;
 
       nix = {
         linux-builder.enable = true;

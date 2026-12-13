@@ -1,6 +1,7 @@
-{ lib, ... }:
+{ config, lib, ... }:
 let
   inherit (lib) mkOption types;
+  inherit (config) systems;
 in
 {
   options.waterSeven = {
@@ -22,7 +23,7 @@ in
       description = "The finite set of hosts managed by Water Seven.";
       type = types.lazyAttrsOf (
         types.submodule (
-          { name, ... }: {
+          { name, config, ... }: {
             options = {
               name = mkOption {
                 type = types.str;
@@ -30,19 +31,14 @@ in
                 readOnly = true;
               };
 
+              system = mkOption { type = types.enum systems; };
               platform = mkOption {
                 type = types.enum [
                   "nixos"
                   "darwin"
                 ];
-              };
-
-              system = mkOption {
-                type = types.enum [
-                  "aarch64-darwin"
-                  "aarch64-linux"
-                  "x86_64-linux"
-                ];
+                readOnly = true;
+                default = if lib.hasSuffix "-darwin" config.system then "darwin" else "nixos";
               };
 
               deploymentReady = mkOption {

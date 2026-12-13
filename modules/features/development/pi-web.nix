@@ -1,5 +1,6 @@
+{ pkgs, ... }:
 {
-  modules.homeManager.pi-web =
+  modules.home =
     { lib, pkgs, ... }:
     let
       browse = pkgs.callPackage ../../../packages/browse.nix { };
@@ -27,7 +28,5 @@
       };
     };
 
-  perSystem = { pkgs, ... }: {
-    packages.browse = pkgs.callPackage ../../../packages/browse.nix { };
-  };
+  packages.browse = pkgs.callPackage ../../../packages/browse.nix { };
 }

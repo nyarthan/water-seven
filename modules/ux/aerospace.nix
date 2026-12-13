@@ -54,7 +54,7 @@ in
 {
   waterSeven.ux.desktop.adapters.aerospace = commands;
 
-  modules.homeManager.aerospace =
+  modules.darwinHome =
     { pkgs, ... }:
     let
       toml = pkgs.formats.toml { };

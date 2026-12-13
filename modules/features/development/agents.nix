@@ -1,5 +1,5 @@
 _: {
-  modules.homeManager.agents =
+  modules.home =
     { config, lib, ... }:
     {
       home.file = {

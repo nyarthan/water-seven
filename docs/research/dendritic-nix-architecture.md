@@ -1,8 +1,8 @@
 # Dendritic Nix architecture for Water Seven
 
 > Historical research: the flake-parts and profile recommendations below were
-> superseded by [the Tack-based architecture](../architecture.md). Feature-oriented
-> deferred modules remain; hosts now select features directly.
+> superseded by [the Tack-based architecture](../architecture.md). Features now contribute
+> directly to shared and platform-specific deferred modules.
 
 ## Executive summary
 

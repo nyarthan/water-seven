@@ -1,6 +1,6 @@
 { inputs, lib, ... }:
 {
-  modules.homeManager.workstation-tools =
+  modules.home =
     { pkgs, ... }:
     let
       unstable = import inputs.nixpkgs-unstable {

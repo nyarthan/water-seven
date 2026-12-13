@@ -13,11 +13,6 @@ let
     "steam-unwrapped"
     "tableplus"
   ];
-
-  packagePolicy = {
-    nixpkgs.config.allowUnfreePredicate =
-      package: builtins.elem (lib.getName package) allowedUnfreePackages;
-  };
 in
 {
   options.waterSeven.allowedUnfreePackages = lib.mkOption {
@@ -27,8 +22,6 @@ in
     description = "Explicit allowlist of unfree package names.";
   };
 
-  config = {
-    modules.nixos.package-policy = packagePolicy;
-    modules.darwin.package-policy = packagePolicy;
-  };
+  config.modules.system.nixpkgs.config.allowUnfreePredicate =
+    package: builtins.elem (lib.getName package) allowedUnfreePackages;
 }

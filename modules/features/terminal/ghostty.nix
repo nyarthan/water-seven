@@ -1,4 +1,10 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  forHosts,
+  ...
+}:
 let
   projectsDirectory = config.waterSeven.projectsDirectory;
 
@@ -14,13 +20,13 @@ let
 in
 {
   modules = {
-    nixos.ghostty-linux = { pkgs, ... }: {
+    nixos = { pkgs, ... }: {
       environment.systemPackages = [ pkgs.ghostty ];
     };
 
     # The pinned nixpkgs Ghostty package does not support Darwin. Suppress
     # quarantine only for this declaratively trusted fallback, never globally.
-    darwin.ghostty-darwin = {
+    darwin = {
       homebrew.casks = [
         {
           name = "ghostty";
@@ -29,63 +35,59 @@ in
       ];
     };
 
-    homeManager = {
-      ghostty =
-        { config, ... }:
-        let
-          checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";
-        in
-        {
-          xdg.configFile."ghostty/config".source =
-            config.lib.file.mkOutOfStoreSymlink "${checkout}/native/ghostty/config";
-        };
+    home =
+      { config, ... }:
+      let
+        checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";
+      in
+      {
+        xdg.configFile."ghostty/config".source =
+          config.lib.file.mkOutOfStoreSymlink "${checkout}/native/ghostty/config";
+      };
 
-      ghostty-linux =
-        { config, ... }:
-        let
-          checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";
-        in
-        {
-          xdg.configFile."water-seven/generated/ghostty.conf".text = ''
-            # Generated Linux fragment. Do not edit.
-            config-file = ${checkout}/native/ghostty/linux.conf
-            keybind = ctrl+shift+t=unbind
-            keybind = ctrl+shift+e=unbind
-            keybind = ctrl+shift+o=unbind
-          '';
-        };
+    nixosHome =
+      { config, ... }:
+      let
+        checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";
+      in
+      {
+        xdg.configFile."water-seven/generated/ghostty.conf".text = ''
+          # Generated Linux fragment. Do not edit.
+          config-file = ${checkout}/native/ghostty/linux.conf
+          keybind = ctrl+shift+t=unbind
+          keybind = ctrl+shift+e=unbind
+          keybind = ctrl+shift+o=unbind
+        '';
+      };
 
-      ghostty-darwin =
-        { config, ... }:
-        let
-          checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";
-        in
-        {
-          xdg.configFile."water-seven/generated/ghostty.conf".text = ''
-            # Generated macOS fragment and terminal-layer translation. Do not edit.
-            config-file = ${checkout}/native/ghostty/darwin.conf
-            keybind = cmd+t=unbind
-            keybind = cmd+d=unbind
-            keybind = cmd+shift+d=unbind
-            ${tmuxCommandBindings}
-          '';
-        };
-    };
+    darwinHome =
+      { config, ... }:
+      let
+        checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";
+      in
+      {
+        xdg.configFile."water-seven/generated/ghostty.conf".text = ''
+          # Generated macOS fragment and terminal-layer translation. Do not edit.
+          config-file = ${checkout}/native/ghostty/darwin.conf
+          keybind = cmd+t=unbind
+          keybind = cmd+d=unbind
+          keybind = cmd+shift+d=unbind
+          ${tmuxCommandBindings}
+        '';
+      };
   };
 
-  perSystem = { pkgs, forHosts, ... }: {
-    checks = lib.optionalAttrs pkgs.stdenv.isDarwin (
-      forHosts "ghostty" (
-        { name, os, ... }:
-        let
-          casks = os.homebrew.casks;
-        in
-        assert lib.assertMsg (
-          lib.all (cask: !(cask.args.no_quarantine or false) || cask.name == "ghostty") casks
-          && lib.any (cask: cask.name == "ghostty" && (cask.args.no_quarantine or false)) casks
-        ) "Only the trusted Ghostty fallback may bypass quarantine";
-        pkgs.runCommand "water-seven-ghostty-${name}" { } "touch $out"
-      )
-    );
-  };
+  checks = lib.optionalAttrs pkgs.stdenv.isDarwin (
+    forHosts "ghostty" (
+      { name, os, ... }:
+      let
+        casks = os.homebrew.casks;
+      in
+      assert lib.assertMsg (
+        lib.all (cask: !(cask.args.no_quarantine or false) || cask.name == "ghostty") casks
+        && lib.any (cask: cask.name == "ghostty" && (cask.args.no_quarantine or false)) casks
+      ) "Only the trusted Ghostty fallback may bypass quarantine";
+      pkgs.runCommand "water-seven-ghostty-${name}" { } "touch $out"
+    )
+  );
 }

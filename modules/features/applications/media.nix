@@ -1,5 +1,5 @@
 {
-  modules.homeManager.media = { pkgs, ... }: {
+  modules.home = { pkgs, ... }: {
     home.packages = with pkgs; [
       obsidian
       qbittorrent

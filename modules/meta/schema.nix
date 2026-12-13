@@ -1,23 +1,24 @@
 { lib, ... }:
 let
   inherit (lib) mkOption types;
+  target = mkOption { type = types.deferredModule; };
+  packages = mkOption { type = types.attrsOf types.package; };
 in
 {
   options = {
-    modules = mkOption {
-      type = types.attrsOf (types.lazyAttrsOf types.deferredModule);
-      default = { };
-      description = "Reusable NixOS, Darwin, and Home Manager feature modules.";
+    # Each feature contributes directly to the targets it affects.
+    modules = {
+      system = target;
+      nixos = target;
+      darwin = target;
+      home = target;
+      nixosHome = target;
+      darwinHome = target;
     };
+
     configurations = mkOption {
       type = types.lazyAttrsOf (types.lazyAttrsOf types.raw);
-      default = { };
       description = "Evaluated host configurations.";
-    };
-    perSystem = mkOption {
-      type = types.deferredModule;
-      default = { };
-      description = "Packages, checks, and development tools for the requested system.";
     };
     systems = mkOption {
       type = types.listOf types.str;
@@ -27,5 +28,10 @@ in
         "x86_64-linux"
       ];
     };
+
+    checks = packages;
+    inherit packages;
+    devShell = mkOption { type = types.package; };
+    formatter = mkOption { type = types.package; };
   };
 }

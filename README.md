@@ -13,9 +13,10 @@ See [DESIGN.md](DESIGN.md) for intended behavior and
 ## Repository architecture
 
 Tack owns dependency declarations and locks in `.tack/`. `default.nix`
-evaluates the feature-oriented Nix module tree. [`modules/users/jannis.nix`](modules/users/jannis.nix)
-selects one environment for all four machines, including both test VMs.
-[`modules/platforms/`](modules/platforms/) integrates it with NixOS or nix-darwin;
+evaluates one Dendritic module tree. [Features](modules/features/) contribute
+directly to the shared environment for all four machines, including both VMs.
+[`modules/users/jannis.nix`](modules/users/jannis.nix) defines the managed account,
+[`modules/platforms/`](modules/platforms/) integrates NixOS and nix-darwin, and
 [`modules/hosts/`](modules/hosts/) describes hardware and local exceptions.
 Applications own account and context switching. No sign-ins or credentials
 are copied to VMs.
