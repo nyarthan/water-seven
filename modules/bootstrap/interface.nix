@@ -5,10 +5,12 @@
   ...
 }:
 let
-  deploymentReadyHosts = lib.attrNames (
-    lib.filterAttrs (_: host: host.deploymentReady) config.waterSeven.hosts
-  );
-  bootstrapFor = pkgs: import ../../packages/bootstrap.nix { inherit pkgs deploymentReadyHosts; };
+  bootstrapFor =
+    pkgs:
+    import ../../packages/bootstrap.nix {
+      inherit pkgs;
+      inherit (config.waterSeven) hosts;
+    };
 in
 {
   packages.bootstrap = bootstrapFor pkgs;

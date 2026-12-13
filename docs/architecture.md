@@ -92,6 +92,13 @@ local installation.
 
 ## Deployment
 
+The bootstrap package gets its host platforms and deployment allowlist from
+the fleet. The selected revision must also mark the host ready on the same
+platform. Bootstrap reads the account and projects directory from that revision,
+and gets the install disk and checkout owner from the evaluated NixOS host.
+The pre-Nix macOS `install` script keeps an explicit administrator and host
+guard because it must reject the wrong machine before installing Nix.
+
 Bootstrap passes the selected Git revision to evaluation. Darwin builds once,
 sets the system generation, and invokes nix-darwin's activation command.
 NixOS local installation uses generated Disko scripts and a prebuilt system;

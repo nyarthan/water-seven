@@ -65,6 +65,11 @@ read_luks_secret() {
   unset first second
 }
 
+# Only clean up resources allocated by this invocation, never inherited paths.
+LUKS_SECRET_FILE=
+LOCAL_LUKS_PATH=
+REVISION_WORKTREE=
+CHECKOUT_TRANSFER=
 cleanup() {
   if [[ -n ${LUKS_SECRET_FILE:-} ]]; then
     rm -f -- "$LUKS_SECRET_FILE"
@@ -114,9 +119,10 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-case $HOST in
-  mini-merry | striker) PLATFORM=nixos ;;
-  baratie | mini-sunny) PLATFORM=darwin ;;
+[[ $HOST =~ ^[a-z0-9][a-z0-9-]*$ ]] || fail "invalid Water Seven host: $HOST"
+case " ${WATER_SEVEN_HOSTS:-} " in
+  *" nixos:$HOST "*) PLATFORM=nixos ;;
+  *" darwin:$HOST "*) PLATFORM=darwin ;;
   *) fail "unknown Water Seven host: $HOST" ;;
 esac
 
@@ -148,6 +154,32 @@ else
 fi
 DEPLOY_REVISION=$(git -C "$SOURCE" rev-parse HEAD)
 
+eval_attr() {
+  nix eval --raw --file "$SOURCE" --argstr revision "$DEPLOY_REVISION" "$@"
+}
+
+# The packaged allowlist guards dispatch. Recovery revisions must also
+# authorize the same host and platform before any installation work.
+SELECTED_PLATFORM=$(eval_attr "waterSeven.hosts.$HOST" --apply \
+  'host: if host.deploymentReady then host.platform else "disabled"')
+[[ $SELECTED_PLATFORM == "$PLATFORM" ]] || fail "$HOST is not deployment-ready for $PLATFORM at the selected revision"
+ACCOUNT=$(eval_attr waterSeven.username)
+PROJECTS=$(eval_attr waterSeven.projectsDirectory)
+# Both components are also used in remote shell commands and filesystem paths.
+[[ $ACCOUNT =~ ^[a-z_][a-z0-9_-]*$ ]] || fail "invalid account name"
+[[ $PROJECTS =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ ]] || fail "invalid projects directory"
+
+nixos_install_facts() {
+  DISK=$(eval_attr "nixosConfigurations.$HOST.config.disko.devices.disk.system.device") \
+    || fail "$HOST does not yet have a complete Disko configuration"
+  [[ $DISK =~ ^/dev/[a-zA-Z0-9._:/-]+$ ]] || fail "invalid install device for $HOST"
+  OWNER=$(eval_attr "nixosConfigurations.$HOST.config.users" --apply \
+    "users: let user = users.users.\"$ACCOUNT\"; in toString user.uid + \":\" + toString users.groups.\${user.group}.gid")
+  [[ $OWNER =~ ^[1-9][0-9]*:[1-9][0-9]*$ ]] || fail "invalid checkout ownership"
+  PROJECTS_PATH="/mnt/home/$ACCOUNT/$PROJECTS"
+  CHECKOUT="$PROJECTS_PATH/water-seven"
+}
+
 if [[ -n $TARGET ]]; then
   [[ $PLATFORM == nixos ]] || fail "--target is supported only for NixOS hosts"
 
@@ -159,9 +191,7 @@ if [[ -n $TARGET ]]; then
   fi
 
   phase "preflight"
-  DISK=$(nix eval --raw --file "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
-    "nixosConfigurations.$HOST.config.disko.devices.disk.system.device" 2>/dev/null) \
-    || fail "$HOST does not yet have a complete Disko configuration"
+  nixos_install_facts
   ssh -o IgnoreUnknown=UseKeychain "$TARGET" test -b "$DISK" \
     || fail "$DISK is not a block device on $TARGET"
   DISK_SIZE=$(ssh -o IgnoreUnknown=UseKeychain "$TARGET" \
@@ -196,15 +226,16 @@ if [[ -n $TARGET ]]; then
   fi
   git -C "$CHECKOUT_TRANSFER/water-seven" checkout --quiet --detach "$DEPLOY_REVISION"
   ssh -o IgnoreUnknown=UseKeychain "$TARGET" \
-    "rm -rf /mnt/home/jannis/Projects/water-seven && install -d -m 0755 -o 1000 -g 100 /mnt/home/jannis/Projects"
+    "install -d -m 0755 -o ${OWNER%:*} -g ${OWNER#*:} '$PROJECTS_PATH' && mkdir '$CHECKOUT'" \
+    || fail "cannot create $CHECKOUT on $TARGET; inspect any existing checkout before retrying"
   COPYFILE_DISABLE=1 tar -C "$CHECKOUT_TRANSFER" -cf - water-seven \
     | ssh -o IgnoreUnknown=UseKeychain "$TARGET" \
-      "tar -xf - -C /mnt/home/jannis/Projects && chown -R 1000:100 /mnt/home/jannis/Projects/water-seven"
+      "tar -xf - -C '$PROJECTS_PATH' && chown -R '$OWNER' '$CHECKOUT'"
 
   phase "set the login password"
-  printf 'Set the independent login password for jannis.\n'
+  printf 'Set the independent login password for %s.\n' "$ACCOUNT"
   ssh -t -o IgnoreUnknown=UseKeychain "$TARGET" \
-    "nixos-enter --root /mnt -c 'passwd jannis'"
+    "nixos-enter --root /mnt -c 'passwd $ACCOUNT'"
 
   phase "reboot installed NixOS"
   ssh -o IgnoreUnknown=UseKeychain "$TARGET" systemctl reboot || true
@@ -217,8 +248,8 @@ fi
 
 if [[ $PLATFORM == darwin ]]; then
   [[ $(uname -s) == Darwin ]] || fail "$HOST must be bootstrapped from macOS"
-  [[ $(id -un) == jannis ]] || fail "the expected local administrator is jannis"
-  [[ $REPOSITORY == "$HOME/Projects/water-seven" ]] || fail "Water Seven must be checked out at $HOME/Projects/water-seven"
+  [[ $(id -un) == "$ACCOUNT" ]] || fail "the expected local administrator is $ACCOUNT"
+  [[ $REPOSITORY == "$HOME/$PROJECTS/water-seven" ]] || fail "Water Seven must be checked out at $HOME/$PROJECTS/water-seven"
 
   phase "security preflight"
   fdesetup status | grep -q 'FileVault is On' || fail "enable FileVault and preserve its recovery key before bootstrap"
@@ -237,10 +268,10 @@ if [[ $PLATFORM == darwin ]]; then
 
   phase "post-activation checks"
   [[ $(scutil --get HostName) == "$HOST" ]] || fail "declared host name was not activated"
-  [[ $(dscl . -read /Users/jannis UserShell) == "UserShell: /run/current-system/sw/bin/bash" ]] \
-    || fail "jannis does not have the declared Bash shell"
+  [[ $(dscl . -read "/Users/$ACCOUNT" UserShell) == "UserShell: /run/current-system/sw/bin/bash" ]] \
+    || fail "$ACCOUNT does not have the declared Bash shell"
 
-  FOLLOW_UP_STEPS=$(nix eval --raw --file "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
+  FOLLOW_UP_STEPS=$(eval_attr \
     "darwinConfigurations.$HOST.config.waterSeven.bootstrap.followUpSteps" \
     --apply 'steps: builtins.concatStringsSep "\n" steps')
   if [[ -n $FOLLOW_UP_STEPS ]]; then
@@ -260,9 +291,7 @@ fi
 command -v nixos-install >/dev/null || fail "nixos-install is unavailable; boot a standard NixOS installer"
 
 phase "preflight"
-DISK=$(nix eval --raw --file "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
-  "nixosConfigurations.$HOST.config.disko.devices.disk.system.device" 2>/dev/null) \
-  || fail "$HOST does not yet have a complete Disko configuration"
+nixos_install_facts
 [[ -b $DISK ]] || fail "$DISK is not a block device"
 DISK_SIZE=$(lsblk --bytes --nodeps --noheadings --output SIZE "$DISK" | tr -d '[:space:]')
 validate_install_disk_size "$DISK" "this machine" "$DISK_SIZE"
@@ -273,8 +302,7 @@ NIXOS_SYSTEM=$(nix-build "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
   -A "nixosConfigurations.$HOST.config.system.build.toplevel" --no-out-link)
 
 ENCRYPTED_PARTITION=$(
-  nix eval --raw --file "$SOURCE" --argstr revision "$DEPLOY_REVISION" \
-    "nixosConfigurations.$HOST.config.disko.devices.disk.system.content.partitions.encrypted.device"
+  eval_attr "nixosConfigurations.$HOST.config.disko.devices.disk.system.content.partitions.encrypted.device"
 )
 LOCAL_LUKS_PATH=/tmp/water-seven-luks.key
 if mountpoint -q /mnt && [[ -e /dev/mapper/crypted ]]; then
@@ -308,26 +336,26 @@ else
   nixos-install --system "$NIXOS_SYSTEM" --no-root-password
 fi
 
-if [[ -d /mnt/home/jannis/Projects/water-seven/.git ]]; then
+if [[ -d "$CHECKOUT/.git" ]]; then
   phase "install authoritative checkout (already complete)"
 else
   phase "install authoritative checkout"
-  install -d -m 0755 -o 1000 -g 100 /mnt/home/jannis/Projects
-  git clone --no-hardlinks "$REPOSITORY" /mnt/home/jannis/Projects/water-seven
+  install -d -m 0755 -o "${OWNER%:*}" -g "${OWNER#*:}" "$PROJECTS_PATH"
+  git clone --no-hardlinks "$REPOSITORY" "$CHECKOUT"
   if [[ -n $ORIGIN_URL ]]; then
-    git -C /mnt/home/jannis/Projects/water-seven remote set-url origin "$ORIGIN_URL"
+    git -C "$CHECKOUT" remote set-url origin "$ORIGIN_URL"
   fi
-  git -C /mnt/home/jannis/Projects/water-seven checkout --detach "$DEPLOY_REVISION"
-  chown -R 1000:100 /mnt/home/jannis/Projects/water-seven
+  git -C "$CHECKOUT" checkout --detach "$DEPLOY_REVISION"
+  chown -R "$OWNER" "$CHECKOUT"
 fi
 
-PASSWORD_HASH=$(nixos-enter --root /mnt -c 'getent shadow jannis' | cut -d: -f2)
+PASSWORD_HASH=$(nixos-enter --root /mnt -c "getent shadow $ACCOUNT" | cut -d: -f2)
 if [[ -n $PASSWORD_HASH && $PASSWORD_HASH != '!' && $PASSWORD_HASH != '*' ]]; then
   phase "set the login password (already complete)"
 else
   phase "set the login password"
-  printf 'Set the independent login password for jannis.\n'
-  nixos-enter --root /mnt -c 'passwd jannis'
+  printf 'Set the independent login password for %s.\n' "$ACCOUNT"
+  nixos-enter --root /mnt -c "passwd $ACCOUNT"
 fi
 
 printf '\nLocal installation complete. Reboot after removing installation media.\n'
