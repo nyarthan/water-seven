@@ -28,8 +28,9 @@
       && hasAll systemPackages [
         "bitwarden-desktop"
         "google-chrome"
+        "proton-vpn"
       ]
-    ) "Every workstation needs Bitwarden, Chrome and the shared media tools";
+    ) "Every workstation needs Bitwarden, Chrome, Proton VPN and the shared media tools";
     assert lib.assertMsg (
       !pkgs.stdenv.isLinux
       || (
@@ -37,7 +38,6 @@
           "ausweisapp"
           "blender"
           "libreoffice"
-          "proton-vpn"
           "tableplus"
           "yubioath-flutter"
         ]
@@ -45,6 +45,9 @@
         && os.programs.steam.enable == pkgs.stdenv.hostPlatform.isx86_64
       )
     ) "NixOS must provide the shared applications where the architecture supports them";
-    pkgs.runCommand "water-seven-baseline-applications-${name}" { } "touch $out"
+    pkgs.runCommand "water-seven-baseline-applications-${name}" { } ''
+      test -x ${home.home.path}/bin/bw
+      touch "$out"
+    ''
   );
 }

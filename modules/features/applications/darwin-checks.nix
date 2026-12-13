@@ -29,10 +29,10 @@
           "yubico-authenticator"
         ];
 
-        darwinSystemPackages = os.environment.systemPackages;
-        darwinPackageNames = map (package: package.pname or (lib.getName package)) darwinSystemPackages;
-        darwinCasks = os.homebrew.casks;
-        darwinCaskNames = map (cask: cask.name) darwinCasks;
+        darwinPackageNames = map (
+          package: package.pname or (lib.getName package)
+        ) os.environment.systemPackages;
+        darwinCaskNames = map (cask: cask.name) os.homebrew.casks;
         slackAutoUpdateProfile = lib.attrByPath [
           "environment"
           "etc"
@@ -57,10 +57,7 @@
       assert lib.assertMsg (
         lib.subtractLists darwinPackageNames [
           "aerospace"
-          "bitwarden-desktop"
-          "google-chrome"
           "orbstack"
-          "proton-vpn"
           "raycast"
           "slack"
           "utm"
