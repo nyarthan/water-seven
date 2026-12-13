@@ -1,6 +1,9 @@
 # `baratie` application and service migration
 
-Use this checklist before setting `baratie.deploymentReady = true`. It migrates the personally owned Mac from Tendril, MAS, vendor installers, and unmanaged Homebrew to its selected Water Seven host configuration without reading or deleting application databases, browser profiles, Keychain items, private keys, or credential contents.
+> **One-time migration record.** For current setup, use the [`baratie` guide](../bootstrap/baratie.md).
+> The original readiness gate has already been enabled. These notes describe
+> the move from Tendril, MAS, vendor installers, and unmanaged Homebrew.
+> They are not an inventory of today's Mac or authorization to remove software or data.
 
 Never use Homebrew `zap` cleanup or an application-cleaner tool during migration. Preserve mutable application state unless a separate deletion decision explicitly names it.
 
@@ -114,7 +117,7 @@ scripts/check.sh --eval-only
 nix-build -A checks.host-baratie --no-out-link
 ```
 
-Do not change `deploymentReady` yet.
+During the migration, readiness stayed disabled through this build.
 
 ## Phase 2: prepare Homebrew ownership
 
@@ -160,7 +163,7 @@ Logi Tune, Microsoft AutoUpdate, and ScanSnap Home are excluded from this list a
 After cask ownership is prepared and the build succeeds:
 
 1. Review the complete diff and expected package removals.
-2. Set `baratie.deploymentReady = true` in a dedicated commit.
+2. The original migration required a separate readiness review before enabling bootstrap. Do not change the current readiness flag as part of setup.
 3. Run guided bootstrap for `baratie`. Before nix-homebrew claims immutable tap ownership, the activation removes a legacy `Library/Taps` directory only when it is empty; files or existing taps stop activation for explicit reconciliation.
 4. Complete interactive TCC, default-browser, network-extension, App Store, and installer prompts.
 5. Fully quit Slack, then install the Water Seven Slack policy once:

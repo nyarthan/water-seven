@@ -1,5 +1,9 @@
 # `baratie` mutable tool cleanup
 
+> **One-time migration record.** For current setup, use the [`baratie` guide](../bootstrap/baratie.md).
+> Paths and retirement decisions below describe the old installation. Do not
+> treat them as a removal list for a configured Mac.
+
 Use this checklist only after [the application and service migration](baratie-app-migration.md) has prepared `baratie` for Water Seven activation and the replacement or retirement decisions have been verified. The paths below were inventoried from metadata only; none of the unmanaged executables need to be run to complete the inventory.
 
 ## Verify the host's replacements

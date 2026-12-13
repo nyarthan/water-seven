@@ -38,6 +38,12 @@ only a Home Manager contribution:
 }
 ```
 
+For a package without its own configuration, use the existing
+[desktop inventory](../modules/features/applications/inventory.nix) or
+[development tools](../modules/features/development/workstation-tools.nix).
+An integration such as [Slack](../modules/features/applications/slack.nix)
+owns both its installation and its policy.
+
 The inner module's `pkgs` comes from the host, not the system running checks.
 Multiple files can contribute to one target, as Hyprland and its UX bindings do.
 A platform-specific target adds to the shared one; it does not replace it.
@@ -53,6 +59,9 @@ A platform-specific target adds to the shared one; it does not replace it.
 [`modules/fleet/configurations.nix`](../modules/fleet/configurations.nix)
 builds each host from its system and home targets plus its local `os` module.
 The inventory key supplies the hostname; the Nix system determines the platform.
+The [NixOS storage feature](../modules/features/system/storage.nix) defines
+the shared boot and encrypted disk layout. Each NixOS host must explicitly
+declare its installation device. There is no default disk.
 
 Work/personal switching belongs to applications: shell hooks, Git includes,
 browser profiles, and application accounts. Device ownership and credential

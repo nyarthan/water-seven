@@ -1,6 +1,9 @@
-# Water Seven: Grilled Design
+# Water Seven: design and intended behavior
 
-> Status: sufficiently specified to begin implementation. This document consolidates the design grilling session. Decisions marked deferred are intentionally outside the initial implementation unless they become necessary.
+> This is the target design, not an implementation status report or installation
+> guide. See [the README](README.md) for current commands and setup guides, and
+> [the architecture](docs/architecture.md) for how the configuration is assembled.
+> Deferred decisions remain outside the initial implementation.
 
 ## Implementation mandate
 
@@ -26,7 +29,7 @@ The initial fleet is:
 | `baratie` | `aarch64-darwin` MacBook | Personally owned workstation |
 | `striker` | `x86_64-linux` NixOS notebook | Company-owned workstation |
 
-The Mac currently reports another hostname (`ghost`), but its declared identity going forward is `baratie`.
+The former Mac hostname `ghost` is not a Water Seven target. Use `baratie`.
 
 Future VMs, desktops, and servers may be added when they have concrete uses. Do not generalize for them now.
 
@@ -378,7 +381,7 @@ All workstations also get Chrome, Obsidian, qBittorrent, VLC, AusweisApp, Blende
 
 Darwin also gets Affinity, ChatGPT, Microsoft Teams, Mos, OrbStack, UTM, and WhatsApp. Request P-touch Editor only on a Mac with an App Store login. Logi Tune, Microsoft AutoUpdate, ScanSnap Home and its device state, YubiKey Manager, and Steam game state remain documented mutable installations where declarative ownership is unsuitable or incomplete.
 
-Add other communication, office, media, gaming, and applications deliberately after the foundation exists. The current Mac's installed application list is evidence, not desired state. Follow [the `baratie` application migration checklist](docs/bootstrap/baratie-app-migration.md) for source ownership and removal decisions.
+Add other communication, office, media, gaming, and applications deliberately after the foundation exists. The current Mac's installed application list is evidence, not desired state. The [`baratie` migration record](docs/migrations/baratie-app-migration.md) documents one-time ownership and removal decisions.
 
 Use dark appearance where supported. Keep native OS widget themes platform-specific.
 
@@ -436,7 +439,7 @@ Shared notebook baseline:
 
 Inbound SSH is host-specific and may be introduced for future desktops or servers. It is disabled on the initial notebooks after bootstrap.
 
-Secure Boot activation on `striker` is blocked pending company clarification of firmware, TPM, disk-recovery, and signing-key authority. The company-owned host already meets the stated full-disk-encryption requirement through LUKS2; absence of MDM is not authorization for Water Seven to control additional trust anchors. If approved, follow [the staged `striker` Secure Boot and TPM design](docs/research/striker-secure-boot-tpm.md): Lanzaboote first, firmware enforcement second, measured policy third, and LUKS TPM enrollment last. Lanzaboote uses signed generation stubs with hash-verified kernel, initrd, and embedded command-line artifacts rather than requiring each artifact to be independently signed. Retain at most eight bootable and measured generations, the supported maximum, while monitoring the 1 GiB ESP and removing obsolete vulnerable generations promptly. Store signing and recovery material only through the company-approved custody model.
+Secure Boot activation on `striker` is blocked pending company clarification of firmware, TPM, disk-recovery, and signing-key authority. The company-owned host already meets the stated full-disk-encryption requirement through LUKS2; absence of MDM is not authorization for Water Seven to control additional trust anchors. The [earlier Secure Boot and TPM design](docs/research/striker-secure-boot-tpm.md) covers retired hardware. The [replacement notebook](docs/bootstrap/striker.md) requires its own review before considering Lanzaboote, firmware enforcement, measured policy, or TPM enrollment. Lanzaboote uses signed generation stubs with hash-verified kernel, initrd, and embedded command-line artifacts rather than requiring each artifact to be independently signed. Retain at most eight bootable and measured generations, the supported maximum, while monitoring the 1 GiB ESP and removing obsolete vulnerable generations promptly. Store signing and recovery material only through the company-approved custody model.
 
 Erase-on-boot impermanence is deferred. First prove reliable recovery from a blank disk.
 
@@ -638,6 +641,8 @@ The VM envelope—CPU, memory, firmware, disk, networking, and hypervisor defini
 Test VMs exercise the same user environment without application credentials or authenticated sessions by default.
 
 ## Activation and rollback
+
+> These are requirements, not commands. The current bootstrap activates Darwin but installs NixOS. Do not use the NixOS installer for routine updates.
 
 Workstations activate revisions explicitly. They do not automatically pull or switch configuration.
 

@@ -66,7 +66,7 @@
 
         waterSeven.bootstrap.followUpSteps = [
           "Mos: open it, enable smooth scrolling and launch at login, then approve Accessibility access in System Settings > Privacy & Security > Accessibility when prompted."
-          "When migrating an existing Mac, retain vendor-managed Logi Tune, Microsoft AutoUpdate, ScanSnap Home, and YubiKey Manager. Preserve device state and Steam data; see docs/bootstrap/baratie-app-migration.md."
+          "When migrating an existing Mac, retain vendor-managed Logi Tune, Microsoft AutoUpdate, ScanSnap Home, and YubiKey Manager. Preserve device state and Steam data; see docs/migrations/baratie-app-migration.md."
           "ProtonVPN: if using ProtonVPN, review and approve its Network Extension when macOS requests consent."
         ];
       };
