@@ -50,8 +50,6 @@ in
 
       hardware.graphics.enable = true;
 
-      fonts.packages = [ pkgs.iosevka ];
-
       environment.systemPackages = with pkgs; [
         session
         brightnessctl
