@@ -1,4 +1,3 @@
-{ inputs, ... }:
 {
   waterSeven.hosts.striker = {
     system = "x86_64-linux";
@@ -7,8 +6,6 @@
     os =
       { config, lib, ... }:
       {
-        imports = [ inputs.disko.nixosModules.disko ];
-
         system.stateVersion = "26.05";
 
         boot = {
@@ -21,46 +18,9 @@
             "sdhci_pci"
           ];
           kernelModules = [ "kvm-intel" ];
-          loader = {
-            efi.canTouchEfiVariables = true;
-            systemd-boot.enable = true;
-          };
         };
 
-        disko.devices.disk.system = {
-          type = "disk";
-          device = "/dev/nvme0n1";
-          content = {
-            type = "gpt";
-            partitions = {
-              esp = {
-                size = "1G";
-                type = "EF00";
-                content = {
-                  type = "filesystem";
-                  format = "vfat";
-                  mountpoint = "/boot";
-                  mountOptions = [ "umask=0077" ];
-                };
-              };
-
-              encrypted = {
-                size = "100%";
-                content = {
-                  type = "luks";
-                  name = "crypted";
-                  passwordFile = "/tmp/water-seven-luks.key";
-                  settings.allowDiscards = true;
-                  content = {
-                    type = "filesystem";
-                    format = "ext4";
-                    mountpoint = "/";
-                  };
-                };
-              };
-            };
-          };
-        };
+        disko.devices.disk.system.device = "/dev/nvme0n1";
 
         hardware = {
           bluetooth.enable = true;

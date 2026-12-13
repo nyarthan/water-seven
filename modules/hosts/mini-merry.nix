@@ -1,12 +1,9 @@
-{ inputs, ... }:
 {
   waterSeven.hosts.mini-merry = {
     system = "aarch64-linux";
     deploymentReady = true;
 
     os = {
-      imports = [ inputs.disko.nixosModules.disko ];
-
       system.stateVersion = "26.05";
 
       boot = {
@@ -20,46 +17,9 @@
           "console=tty0"
           "console=hvc0"
         ];
-        loader = {
-          efi.canTouchEfiVariables = true;
-          systemd-boot.enable = true;
-        };
       };
 
-      disko.devices.disk.system = {
-        type = "disk";
-        device = "/dev/vda";
-        content = {
-          type = "gpt";
-          partitions = {
-            esp = {
-              size = "1G";
-              type = "EF00";
-              content = {
-                type = "filesystem";
-                format = "vfat";
-                mountpoint = "/boot";
-                mountOptions = [ "umask=0077" ];
-              };
-            };
-
-            encrypted = {
-              size = "100%";
-              content = {
-                type = "luks";
-                name = "crypted";
-                passwordFile = "/tmp/water-seven-luks.key";
-                settings.allowDiscards = true;
-                content = {
-                  type = "filesystem";
-                  format = "ext4";
-                  mountpoint = "/";
-                };
-              };
-            };
-          };
-        };
-      };
+      disko.devices.disk.system.device = "/dev/vda";
 
       services.qemuGuest.enable = true;
     };
