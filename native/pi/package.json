@@ -8,14 +8,14 @@
     "types": "tsc"
   },
   "dependencies": {
-    "@earendil-works/pi-ai": "1.7.0",
+    "@earendil-works/pi-ai": "1.10.0",
     "@ff-labs/pi-fff": "0.11.0",
     "effect": "4.1.7",
     "pi-subagents": "github:nicobailon/pi-subagents#bee7e4b9e30f787282a0a95d39ea52ba4464bc4c"
   },
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "1.7.0",
-    "@earendil-works/pi-tui": "1.7.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-tui": "1.10.0",
     "@nyarthan/tsconfig": "0.2.0",
     "@types/node": "26.6.11",
     "typescript": "7.0.2"

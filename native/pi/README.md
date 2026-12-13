@@ -22,7 +22,7 @@ Only Pi itself reports terminal program status. Subagent runs stay visible in Pi
 
 ## Subagents
 
-[`pi-subagents`](https://github.com/nicobailon/pi-subagents) is pinned in `package.json` to upstream commit [`bee7e4b`](https://github.com/nicobailon/pi-subagents/commit/bee7e4b9e30f787282a0a95d39ea52ba4464bc4c) for its unreleased codemode support. It is loaded from the Nix-packaged `node_modules` tree alongside `pi-fff`; no separate `pi install` is needed. Return to a pinned npm release once that support is published.
+[`pi-subagents`](https://github.com/nicobailon/pi-subagents) is pinned in `package.json` to upstream commit [`bee7e4b`](https://github.com/nicobailon/pi-subagents/commit/bee7e4b9e30f787282a0a95d39ea52ba4464bc4c) for its unreleased codemode support. It is loaded from the Nix-packaged `node_modules` tree alongside `pi-fff`; no separate `pi install` is needed. Return to a pinned npm release once that support is published. The pnpm patch from [upstream PR #3489](https://github.com/nicobailon/pi-subagents/pull/3489) makes scoped MCP tools wait for their selected servers on Pi 1.10. Drop the patch when the pinned version includes the fix.
 
 The new `subagent` tool is callable directly or through `tools.subagent(...)` in codemode. Its first call returns the guide; `subagents_enable` and the old bundled `pi-subagents` skill are gone. Codemode launches run asynchronously, and blocking waits or operations requiring interactive confirmation must be called directly.
 
@@ -47,11 +47,11 @@ Pi selects the work provider anywhere below `~/Projects/bettermarks` and the per
 - `/codex-account` during a session (or `/codex-account personal|work|auto`), or
 - `pi --codex-account ask|personal|work|auto` at startup.
 
-The footer includes `[personal]` or `[work]` beside Codex models so the active subscription is visible.
+The footer includes `[personal]` or `[work]` beside Codex models so the active subscription is visible. GPT‑6.2 Sol remains the default; GPT‑6.3 Astra is available on both accounts from Pi’s bundled catalog.
 
 ## Codemode and MCP
 
-Codemode and `tool_search` are enabled together. Built-in tools remain available as ordinary tool calls, while MCP tools use `codemode` exposure: they add only a one-line server summary to the prompt and are reached either from a codemode script or by loading a matching direct tool through `tool_search`. Codemode output should filter or aggregate large MCP responses before returning them to the model.
+Codemode and `tool_search` are enabled together. Built-in tools remain available as ordinary tool calls, while MCP tools use `codemode` exposure: each server gets a one-line summary in the `codemode` prompt section, and its tools are reached either from a codemode script or by loading a matching direct tool through `tool_search`. Codemode output should filter or aggregate large MCP responses before returning them to the model.
 
 `baratie` receives Atlassian, Browse, GitHub, Kibana, Linear, SonarQube, and TinyFish servers. `striker` receives Browse, GitHub, and TinyFish. Credential-free test VMs receive no MCP servers. Atlassian and Linear authenticate with Pi's OAuth flow:
 
@@ -96,7 +96,7 @@ After activating the Nix configuration, run `/reload` in Pi. macOS may ask permi
 
 [`packages/pi-coding-agent.nix`](../../packages/pi-coding-agent.nix) temporarily pins a newer Pi release than the shared Nixpkgs input. Keep the Pi API dependencies in `package.json` at the same version; the host checks enforce this. Remove the override when the shared input catches up, rather than maintaining a separate Pi build recipe.
 
-The Pi 1.7.0 update retains upstream transitive dependency pins by decision, without downstream security overrides. `pnpm audit` currently reports [Zod 4.4.3 memory exhaustion](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) (high) and [cross-spawn 7.0.6 command injection on Windows](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) (critical; Windows is not a Water Seven host platform). Recheck these when updating upstream packages.
+Pi retains upstream transitive dependency pins without downstream security overrides. For Pi 1.10.0, `pnpm audit` reports [Zod 4.4.3](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) (high) and [minimatch](https://github.com/advisories/GHSA-3924-r96c-gp9w) (low). Recheck these when updating upstream packages.
 
 ## Development
 

@@ -17,6 +17,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       ../native/pi/agents
       ../native/pi/extensions
       ../native/pi/package.json
+      ../native/pi/patches
       ../native/pi/pnpm-lock.yaml
       ../native/pi/pnpm-workspace.yaml
       ../native/pi/settings.json
@@ -29,7 +30,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_11;
     fetcherVersion = 3;
-    hash = "sha256-BSvAi+wFyiJLGeD78F6Xn85uQ2/4mOMwVSko9qd5v8c=";
+    hash = "sha256-s47KRUkEGJ6SfMQptUJjYI/E8HpY+gzSYkgL3ba8Lbw=";
   };
 
   nativeBuildInputs = [

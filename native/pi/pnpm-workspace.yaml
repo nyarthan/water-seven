@@ -1,3 +1,6 @@
+patchedDependencies:
+  # Remove when the pinned subagents release includes nicobailon/pi-subagents#3489.
+  pi-subagents@0.90.0: patches/pi-subagents-mcp-readiness.patch
 allowBuilds:
   '@google/genai': false
   esbuild: false

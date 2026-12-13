@@ -6,10 +6,10 @@
   "theme": "vesper",
   "defaultThinkingLevel": "high",
   "enabledModels": [
-    "openai-codex/gpt-6.2-astra",
+    "openai-codex/gpt-6.3-astra",
     "openai-codex/gpt-6.2-sol",
     "openai-codex/gpt-6.1-terra",
-    "openai-codex-work/gpt-6.2-astra",
+    "openai-codex-work/gpt-6.3-astra",
     "openai-codex-work/gpt-6.2-sol",
     "openai-codex-work/gpt-6.1-terra"
   ],

@@ -126,7 +126,7 @@
             test "$(jq -r '."$schema"' ${piKeybindings})" = https://pi.dev/schemas/keybindings.schema.json
             test "$(jq -r '."$schema"' ${piThemes}/vesper.json)" = https://pi.dev/schemas/theme.schema.json
             jq -e '.defaultProvider == "openai-codex" and .defaultModel == "gpt-6.2-sol"' ${piSettings} >/dev/null
-            jq -e '.enabledModels == ["openai-codex/gpt-6.2-astra", "openai-codex/gpt-6.2-sol", "openai-codex/gpt-6.1-terra", "openai-codex-work/gpt-6.2-astra", "openai-codex-work/gpt-6.2-sol", "openai-codex-work/gpt-6.1-terra"]' ${piSettings} >/dev/null
+            jq -e '.enabledModels == ["openai-codex/gpt-6.3-astra", "openai-codex/gpt-6.2-sol", "openai-codex/gpt-6.1-terra", "openai-codex-work/gpt-6.3-astra", "openai-codex-work/gpt-6.2-sol", "openai-codex-work/gpt-6.1-terra"]' ${piSettings} >/dev/null
             jq -e '.packages == ["node_modules/@ff-labs/pi-fff", "node_modules/pi-subagents"]' ${piSettings} >/dev/null
             jq -e '.defaultTools == ["+codemode", "+tool_search"]' ${piSettings} >/dev/null
             jq -e '.subagents.defaultInheritGlobalContext == true' ${piSettings} >/dev/null

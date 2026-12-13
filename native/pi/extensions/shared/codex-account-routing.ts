@@ -8,7 +8,7 @@ export const DEFAULT_CODEX_MODEL = "gpt-6.2-sol";
 
 export type CodexAccount = "personal" | "work";
 
-export const SELECTED_CODEX_MODEL_IDS = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra"] as const;
+export const SELECTED_CODEX_MODEL_IDS = ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra"] as const;
 
 export function withCodexFastMode(
   options: OpenAICodexResponsesOptions | undefined,

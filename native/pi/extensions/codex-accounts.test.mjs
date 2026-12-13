@@ -40,14 +40,16 @@ test("fast mode requests priority processing without changing standard requests"
   assert.deepEqual(withCodexFastMode(undefined, true), { serviceTier: "priority" });
 });
 
-test("the bundled Codex catalog exposes the selected current models", () => {
-  assert.deepEqual(SELECTED_CODEX_MODEL_IDS, ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra"]);
+test("the Codex catalog exposes the selected models with valid Astra thinking levels", () => {
+  assert.deepEqual(SELECTED_CODEX_MODEL_IDS, ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra"]);
   const models = openaiCodexProvider().getModels();
 
   for (const modelId of SELECTED_CODEX_MODEL_IDS) {
-    assert.ok(models.some((model) => model.id === modelId));
+    assert.equal(models.filter((model) => model.id === modelId).length, 1, modelId);
   }
-  assert.equal(models.filter((model) => model.id === "gpt-6.1-terra").length, 1);
+  const astra = models.find(({ id }) => id === "gpt-6.3-astra");
+  assert.equal(astra.thinkingLevelMap.off, null);
+  assert.equal(astra.thinkingLevelMap.minimal, "low");
 });
 
 test("account provider mappings round trip", () => {

@@ -6,6 +6,7 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promis
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Real background child sessions, but all model and MCP traffic stays on this loopback fixture.
@@ -45,6 +46,7 @@ test(
     let session;
     let context;
     let subagentTool;
+    let waitForParentMcp;
     const http = createServer(async (request, response) => {
       let body = "";
       for await (const chunk of request) body += chunk;
@@ -141,6 +143,8 @@ test(
           };
           break;
         case "tools/list":
+          // Leave a connection pending so the child must wait before checking its tool allowlist.
+          await delay(100);
           result = {
             tools: [
               {
@@ -332,6 +336,9 @@ test(
           { name: "mcp", builtin: true, factory: sdk.createMcpExtension() },
           (pi) => {
             pi.registerProvider(faux.provider);
+            waitForParentMcp = () =>
+              pi.getPendingNamespaces().find(({ namespace }) => namespace.name === "mcp__tinyfish")
+                ?.ready;
             pi.on("session_start", (_event, ctx) => {
               context = ctx;
             });
@@ -368,6 +375,8 @@ test(
         noTools: "builtin",
       }));
       await session.bindExtensions({});
+      // Isolate child startup: the parent resolves selectors against its already-discovered tools.
+      await waitForParentMcp();
       await session.prompt(
         "Verify managed research and review profiles against local fixtures only.",
       );

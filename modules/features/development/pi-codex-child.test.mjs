@@ -37,7 +37,7 @@ test("detached Pi startup resolves the real work Codex provider without credenti
       process.env.PI_TEST_SUBAGENT_CHILD_SESSION,
     );
     factory = createDefaultChildSessionFactory();
-    const model = "openai-codex-work/gpt-6.2-sol";
+    const model = "openai-codex-work/gpt-6.3-astra";
     const child = await factory.create({
       cwd,
       projectTrusted: false,

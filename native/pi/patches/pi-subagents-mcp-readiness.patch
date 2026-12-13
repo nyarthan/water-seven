@@ -1,0 +1,14 @@
+diff --git a/src/runs/shared/child-session.ts b/src/runs/shared/child-session.ts
+--- a/src/runs/shared/child-session.ts
++++ b/src/runs/shared/child-session.ts
+@@ -318 +318,3 @@
+-	const mcp = createMcpExtension();
++	const mcp = createMcpExtension();
++	const reached = selections.map(({ name }) => name);
++	const readinessProbe = (tool: ToolDefinition): ToolDefinition => ({ ...tool, reachesTools: () => reached } as ToolDefinition);
+@@ -328 +330,4 @@
+-				if (prop === "getAllTools") return () => checkingStartup && readinessTool() ? [readinessTool()!] : target.getAllTools();
++				// The probe reaches the selected tools by name: from Pi 1.10 codemode's own
++				// reachesTools returns none (scripts wait through pending namespaces), so MCP
++				// would wait for no server; a name carries its server's namespace.
++				if (prop === "getAllTools") return () => checkingStartup && readinessTool() ? [readinessProbe(readinessTool()!)] : target.getAllTools();
