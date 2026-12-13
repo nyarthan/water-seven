@@ -88,6 +88,7 @@ explicitly; there is no alphabetically chosen representative host.
 - UX adapter completeness: `modules/ux/checks.nix`
 - Fleet shape and host builds: `modules/fleet/checks.nix`
 - Bootstrap dispatch, guards, and SSH runtime: `modules/bootstrap/`
+- Local generation selection, preview, and mocked activation: `modules/switch/`
 - Repository formatting and lint: `modules/meta/checks.nix`
 
 `scripts/check.sh` evaluates all checks, including complete host derivations,
@@ -100,6 +101,14 @@ checkout, avoiding unrelated invalidation. Source snapshots exclude local
 local installation.
 
 ## Deployment
+
+For [routine updates](../README.md#routine-updates), `water-seven-switch`
+checks and builds a Git archive of the local HEAD. The live checkout stays
+in place for native applications. The command keeps the reviewed system
+rooted until it finishes. It sets the profile to that exact store path and
+uses `darwin-rebuild activate` or the NixOS `switch-to-configuration switch`
+entry point, then verifies the active system, profile, and hostname.
+It has no installation path.
 
 The bootstrap package gets its host platforms and deployment allowlist from
 the fleet. The selected revision must also mark the host ready on the same

@@ -23,6 +23,41 @@ commit, and does not check CI status.
 
 To check a configuration without deploying it, use the commands below.
 
+## Routine updates
+
+On an already configured machine, run as `jannis` from the checkout used by
+native applications:
+
+```console
+cd ~/Projects/water-seven
+water-seven-switch --dry-run
+water-seven-switch
+```
+
+If the active generation predates this command, use
+`"$(nix-build -A packages.switch --no-out-link)/bin/water-seven-switch"`
+with the same arguments. Do not run it with `sudo`.
+
+The command detects the local host, checks a snapshot of the current commit,
+builds the host with its Git revision, and shows the Nix closure diff. It
+does not fetch Git updates, check CI, select another host, or run the installer.
+Use a clean `main` checkout. To deliberately use another clean branch or a
+detached HEAD, add `--allow-non-main`. NixOS bootstrap leaves HEAD detached:
+review `git status` and the local `main` revision before changing branches.
+Native applications may read the checkout immediately, even before a switch.
+
+Preview never requests sudo. An unchanged generation needs no activation.
+Otherwise, review the diff and type **yes** to switch. A closure diff cannot
+describe all activation effects; in particular, macOS removes unlisted
+Homebrew packages. On [`striker`](docs/bootstrap/striker.md), confirm company
+approval for the software inventory before deploying.
+
+A failed check or build leaves the system profile untouched. If activation
+itself fails, the profile may have advanced and changes may be partial.
+Compare `/run/current-system` and `/nix/var/nix/profiles/system` with the
+printed paths before taking recovery action. The command refuses to switch
+if those paths disagree; it does not automatically roll back Git or Nix.
+
 ## Repository architecture
 
 Tack owns dependency declarations and locks in `.tack/`. `default.nix`

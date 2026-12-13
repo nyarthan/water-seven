@@ -43,7 +43,7 @@ in
 
               deploymentReady = mkOption {
                 type = types.bool;
-                description = "Whether guided bootstrap may activate or install this host.";
+                description = "Whether bootstrap or a local switch may deploy this host.";
               };
 
               os = mkOption {

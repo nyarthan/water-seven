@@ -642,7 +642,9 @@ Test VMs exercise the same user environment without application credentials or a
 
 ## Activation and rollback
 
-> These are requirements, not commands. The current bootstrap activates Darwin but installs NixOS. Do not use the NixOS installer for routine updates.
+> For routine local updates use [`water-seven-switch`](README.md#routine-updates).
+> Bootstrap activates Darwin but installs NixOS. Coordinated rollback remains
+> a design goal, not an implemented command.
 
 Workstations activate revisions explicitly. They do not automatically pull or switch configuration.
 
@@ -653,7 +655,7 @@ Activation pipeline:
 3. Run formatting, linting, UX-contract, and native-config checks.
 4. Build the selected host.
 5. Show a concise generation diff.
-6. Prompt only for destructive or security-sensitive changes.
+6. Require explicit confirmation for every changed generation. A closure diff cannot classify all activation effects.
 7. Switch the system generation.
 8. Run post-activation checks.
 
