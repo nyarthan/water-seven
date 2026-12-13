@@ -45,6 +45,7 @@ in
       mos
       baratie-tools
       browser-launchers
+      pi-portal
       pi-services
     ];
   };

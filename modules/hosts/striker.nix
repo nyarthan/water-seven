@@ -39,7 +39,7 @@ in
       browser
       striker-tools
       media
-      pi-github
+      pi-portal
     ];
   };
 

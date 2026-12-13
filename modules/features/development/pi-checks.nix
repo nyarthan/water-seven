@@ -60,9 +60,8 @@
           mcpServerNames == (
             if name == "baratie" then
               [
-                "atlassian"
                 "browse"
-                "github"
+                "cloudflare-portal"
                 "kibana"
                 "linear"
                 "sonarqube"
@@ -71,7 +70,7 @@
             else if name == "striker" then
               [
                 "browse"
-                "github"
+                "cloudflare-portal"
                 "tinyfish"
               ]
             else
@@ -98,7 +97,7 @@
         ) "Pi web tools must use Nix-managed Browse and only expose TinyFish search and fetch";
         assert lib.assertMsg (lib.all (
           package: lib.getName package != "twg"
-        ) home.home.packages) "Atlassian MCP must replace the retired TWG package";
+        ) home.home.packages) "Pi must not reinstall the retired Atlassian TWG package";
 
         assert lib.assertMsg (
           home.home.file ? ".pi/agent/settings.json"
@@ -136,6 +135,7 @@
             ${lib.optionalString (piMcp != null) ''
               jq -e '.mcpServers | type == "object" and length > 0' ${piMcp} >/dev/null
               jq -e '[.mcpServers[].exposure] | all(. == "codemode")' ${piMcp} >/dev/null
+              jq -e '.mcpServers."cloudflare-portal" | .url == "https://mcp-portal.bettermarks.com/mcp" and ((has("headers") or has("auth") or has("oauth")) | not)' ${piMcp} >/dev/null
               jq -e --arg authorization "!printf 'Bearer '; /usr/bin/security find-generic-password -s water-seven.sonarqube -w" '.mcpServers.sonarqube? | if . == null then true else .headers.Authorization == $authorization and (has("oauth") | not) end' ${piMcp} >/dev/null
             ''}
             grep -F 'from "effect"' ${piExtensions}/ask-user-question.ts

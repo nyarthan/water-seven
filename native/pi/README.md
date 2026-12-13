@@ -51,16 +51,20 @@ The footer includes `[personal]` or `[work]` beside Codex models so the active s
 
 ## Codemode and MCP
 
-Codemode and `tool_search` are enabled together. Built-in tools remain available as ordinary tool calls, while MCP tools use `codemode` exposure: each server gets a one-line summary in the `codemode` prompt section, and its tools are reached either from a codemode script or by loading a matching direct tool through `tool_search`. Codemode output should filter or aggregate large MCP responses before returning them to the model.
+Codemode and `tool_search` are enabled together. Built-in tools remain available as ordinary tool calls. MCP servers use `codemode` exposure: discover their tools with `api()` inside codemode and call them from scripts. Filter or aggregate large MCP responses before returning them to the model.
 
-`baratie` receives Atlassian, Browse, GitHub, Kibana, Linear, SonarQube, and TinyFish servers. `striker` receives Browse, GitHub, and TinyFish. Credential-free test VMs receive no MCP servers. Atlassian and Linear authenticate with Pi's OAuth flow:
+Both `baratie` and `striker` receive the Bettermarks Cloudflare MCP Portal, Browse, and TinyFish. Credential-free test VMs receive no MCP servers. Prefer the portal for work services it manages, including Jira, Confluence, and GitHub. There are no duplicate direct Atlassian or GitHub MCP entries. The company portal is for work data; `gh` remains available for operations outside the portal, subject to the relevant account and authorization.
+
+After activating the configuration, sign in with Pi:
 
 ```console
-pi mcp login atlassian
-pi mcp login linear
+pi mcp login cloudflare-portal
+pi mcp list
 ```
 
-GitHub uses the active `gh` login as a credential broker. Water Seven retains `gh` for that purpose and as a manual fallback, but agent GitHub API work should normally use the MCP server. Run `pi mcp list` after authentication to verify connections without putting credentials in declarative configuration.
+In the browser, authorize the services you need. If the portal adds a service later, sign out with `pi mcp logout cloudflare-portal` and sign in again. Pi stores OAuth credentials locally, outside Nix.
+
+`baratie` also retains direct Linear, SonarQube, and Kibana Agent Builder connections. The portal's Elastic Cloud listing does not establish that it provides the same Agent Builder tools. For Linear sign-in, run `pi mcp login linear`.
 
 ### Browser, search, and fetch
 

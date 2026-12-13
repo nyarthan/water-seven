@@ -1,12 +1,4 @@
 { inputs, ... }:
-let
-  githubMcp = {
-    url = "https://api.githubcopilot.com/mcp/";
-    headers.Authorization = "!printf 'Bearer '; gh auth token";
-    description = "Search and manage GitHub repositories, issues, pull requests, and actions";
-    exposure = "codemode";
-  };
-in
 {
   modules.homeManager = {
     pi =
@@ -98,10 +90,13 @@ in
         };
       };
 
-    pi-github.waterSeven.pi.mcpServers.github = githubMcp;
+    pi-portal.waterSeven.pi.mcpServers.cloudflare-portal = {
+      url = "https://mcp-portal.bettermarks.com/mcp";
+      description = "Use the Bettermarks Cloudflare MCP Portal for managed work services such as Jira, Confluence, and GitHub";
+      exposure = "codemode";
+    };
 
     pi-services.waterSeven.pi.mcpServers = {
-      github = githubMcp;
       kibana = {
         url = "https://bm-serverless-ff1baa.kb.eu-central-1.aws.elastic.cloud/api/agent_builder/mcp";
         oauth = {
@@ -109,11 +104,6 @@ in
           callbackPort = 8765;
         };
         description = "Search and analyze data with Elastic Agent Builder tools in the bm-serverless project";
-        exposure = "codemode";
-      };
-      atlassian = {
-        url = "https://mcp.atlassian.com/v2/mcp";
-        description = "Search and manage Jira and Confluence through Atlassian OAuth";
         exposure = "codemode";
       };
       linear = {
