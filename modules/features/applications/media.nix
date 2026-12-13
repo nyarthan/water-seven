@@ -1,18 +1,9 @@
-{ lib, ... }:
 {
   modules.homeManager.media = { pkgs, ... }: {
-    home.packages =
-      (with pkgs; [
-        obsidian
-        qbittorrent
-      ])
-      ++ lib.optionals pkgs.stdenv.isDarwin (
-        with pkgs;
-        [
-          mos
-          vlc-bin
-        ]
-      )
-      ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.vlc ];
+    home.packages = with pkgs; [
+      obsidian
+      qbittorrent
+      (if stdenv.isDarwin then vlc-bin else vlc)
+    ];
   };
 }

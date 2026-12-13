@@ -47,13 +47,13 @@
 
       in
       assert lib.assertMsg (
-        name != "baratie"
+        host.platform != "darwin"
         || lib.all (name: builtins.elem name homePackageNames) [
           "helium-primary"
           "helium-secondary"
           "verify-helium-profiles"
         ]
-      ) "baratie must provide launchers and verification for its native Helium profiles";
+      ) "Darwin must provide launchers and verification for its native Helium profiles";
       assert lib.assertMsg (
         host.platform != "nixos"
         || (

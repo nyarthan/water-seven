@@ -1,6 +1,10 @@
 # Bootstrap `striker`
 
-`striker` is a company-owned TUXEDO InfinityBook Max 16 Intel Gen10 (`x86_64-linux`) work workstation. Its reviewed installation target is the single 1 TB Samsung NVMe disk at `/dev/nvme0n1`. The installer USB appears separately as `/dev/sda`.
+`striker` is a company-owned TUXEDO InfinityBook Max 16 Intel Gen10 (`x86_64-linux`) workstation. Its reviewed installation target is the single 1 TB Samsung NVMe disk at `/dev/nvme0n1`. The installer USB appears separately as `/dev/sda`.
+
+Before deployment, confirm that company policy permits the shared software
+inventory, including Steam, qBittorrent, and Proton VPN. Installing an
+application does not authorize signing in or transferring data.
 
 The installation destroys the entire NVMe disk and creates:
 

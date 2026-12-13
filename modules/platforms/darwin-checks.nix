@@ -8,10 +8,10 @@
     }:
     let
       source = lib.fileset.toSource {
-        root = ../../..;
+        root = ../..;
         fileset = lib.fileset.unions [
-          ../../../scripts/check-darwin-default-browser.sh
-          ../../../scripts/prepare-darwin-homebrew-taps.sh
+          ../../scripts/check-darwin-default-browser.sh
+          ../../scripts/prepare-darwin-homebrew-taps.sh
         ];
       };
     in

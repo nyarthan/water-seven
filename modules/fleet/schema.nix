@@ -6,7 +6,6 @@ in
   options.waterSeven = {
     username = mkOption {
       type = types.strMatching "[a-z_][a-z0-9_-]*";
-      default = "jannis";
       readOnly = true;
       description = "The Unix account managed across Water Seven workstations.";
     };
@@ -53,12 +52,8 @@ in
 
               os = mkOption {
                 type = types.deferredModule;
-                description = "The fully composed NixOS or nix-darwin module.";
-              };
-
-              home = mkOption {
-                type = types.deferredModule;
-                description = "The fully composed integrated Home Manager module.";
+                default = { };
+                description = "Machine-specific NixOS or nix-darwin settings.";
               };
             };
           }

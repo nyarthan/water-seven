@@ -9,27 +9,39 @@
         ...
       }:
       let
-        homePackageNames = map (package: package.pname or (lib.getName package)) home.home.packages;
-        systemPackageNames = map (
-          package: package.pname or (lib.getName package)
-        ) os.environment.systemPackages;
-
+        names = map (package: package.pname or (lib.getName package));
+        systemPackages = names os.environment.systemPackages;
+        homePackages = names home.home.packages;
+        hasAll = installed: lib.all (package: builtins.elem package installed);
       in
-
       assert lib.assertMsg (
-        builtins.elem "bitwarden-cli" homePackageNames
-        && builtins.elem "bitwarden-desktop" systemPackageNames
-        && (builtins.elem "google-chrome" systemPackageNames == (name == "baratie"))
-      ) "Every host needs Bitwarden; only baratie currently selects Chrome";
-
-      pkgs.runCommand "water-seven-baseline-applications-${name}"
-        {
-
-        }
-        ''
-
-          touch "$out"
-        ''
+        hasAll homePackages [
+          "bitwarden-cli"
+          "obsidian"
+          "qbittorrent"
+          (if pkgs.stdenv.isDarwin then pkgs.vlc-bin.pname else "vlc")
+        ]
+        && hasAll systemPackages [
+          "bitwarden-desktop"
+          "google-chrome"
+        ]
+      ) "Every workstation needs Bitwarden, Chrome and the shared media tools";
+      assert lib.assertMsg (
+        !pkgs.stdenv.isLinux
+        || (
+          hasAll systemPackages [
+            "ausweisapp"
+            "blender"
+            "libreoffice"
+            "proton-vpn"
+            "tableplus"
+            "yubioath-flutter"
+          ]
+          && (builtins.elem "slack" systemPackages == pkgs.stdenv.hostPlatform.isx86_64)
+          && os.programs.steam.enable == pkgs.stdenv.hostPlatform.isx86_64
+        )
+      ) "NixOS must provide the shared applications where the architecture supports them";
+      pkgs.runCommand "water-seven-baseline-applications-${name}" { } "touch $out"
     );
   };
 }

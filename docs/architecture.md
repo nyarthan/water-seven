@@ -15,23 +15,32 @@ Tack may evaluate upstream flakes; its pinned 1.0.1 resolver requires Nix's
 `flakes` experimental feature for GitHub fetching even though this root is not
 a flake.
 
-## Features and hosts
+## Users, platforms, and hosts
 
 A feature contributes deferred modules to `modules.nixos.<feature>`,
 `modules.darwin.<feature>`, and/or `modules.homeManager.<feature>`.
 Related files may contribute to the same feature, such as desktop configuration
 and its UX bindings.
 
-Each file in `modules/hosts/` declares host facts and explicitly imports its
-features. The fleet materializer embeds Home Manager into NixOS/nix-darwin
-generations. Account setup and OS integration are ordinary features, not layers
-in a shared → role → platform → host profile hierarchy. Host-specific package
-inventories retain the previous selections.
+The fleet materializer combines three ordinary modules with integrated Home
+Manager, deriving the machine name from the host declaration:
+
+- [`modules/users/jannis.nix`](../modules/users/jannis.nix) declares the one
+  managed account and selects the shared applications, tools, and preferences.
+  Add a tool to its feature once, not to four host lists. A user selection can
+  require OS configuration as well as Home Manager settings.
+- [`modules/platforms/`](../modules/platforms/) selects the OS and desktop
+  integrations. Features handle platform packaging and architecture limits.
+- [`modules/hosts/`](../modules/hosts/) declares each machine's system, deployment
+  readiness, hardware, and concrete exceptions. For example, only a Mac with
+  an App Store login imports the App Store requests. A fresh VM must activate
+  without signing in.
 
 Work/personal switching belongs to applications: shell hooks, Git includes,
 browser profiles, and application accounts. Device ownership and credential
-authority remain independent of host identity. Test VMs retain their restricted
-MCP configuration.
+authority remain independent of host identity. Both VMs receive the same
+software and MCP definitions as the notebooks where supported, but no real
+credentials, authenticated sessions, or paired browser profiles by default.
 
 Native application sources live under `native/`; package expressions live
 under `packages/`. Files outside `modules/` are not automatically imported.
@@ -47,7 +56,7 @@ configuration as its test surface. Configuration itself does not read another
 host's finalized configuration. Platform-only checks select their platform
 explicitly; there is no alphabetically chosen representative host.
 
-- Feature/native validators: `modules/features/**/*checks.nix`
+- Feature and platform validators: `modules/features/**/*checks.nix`, `modules/platforms/*checks.nix`
 - UX adapter completeness: `modules/ux/checks.nix`
 - Fleet shape and host builds: `modules/fleet/checks.nix`
 - Bootstrap dispatch, guards, and SSH runtime: `modules/bootstrap/`

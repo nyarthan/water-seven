@@ -29,7 +29,7 @@
         options.waterSeven.pi.mcpServers = lib.mkOption {
           type = lib.types.attrsOf (lib.types.attrsOf lib.types.anything);
           default = { };
-          description = "Host-selected MCP servers exposed through Pi.";
+          description = "MCP servers exposed through Pi.";
         };
 
         config = {
@@ -62,8 +62,6 @@
                 source = "${piResources}/themes";
                 force = true;
               };
-            }
-            // lib.optionalAttrs (config.waterSeven.pi.mcpServers != { }) {
               ".pi/agent/mcp.json" = {
                 source = mcp;
                 force = true;
@@ -96,26 +94,32 @@
       exposure = "codemode";
     };
 
-    pi-services.waterSeven.pi.mcpServers = {
-      kibana = {
-        url = "https://bm-serverless-ff1baa.kb.eu-central-1.aws.elastic.cloud/api/agent_builder/mcp";
-        oauth = {
-          clientId = "7gIO4d6GQtGxGFEz7zNNOA";
-          callbackPort = 8765;
+    pi-services = { pkgs, ... }: {
+      waterSeven.pi.mcpServers = {
+        kibana = {
+          url = "https://bm-serverless-ff1baa.kb.eu-central-1.aws.elastic.cloud/api/agent_builder/mcp";
+          oauth = {
+            clientId = "7gIO4d6GQtGxGFEz7zNNOA";
+            callbackPort = 8765;
+          };
+          description = "Search and analyze data with Elastic Agent Builder tools in the bm-serverless project";
+          exposure = "codemode";
         };
-        description = "Search and analyze data with Elastic Agent Builder tools in the bm-serverless project";
-        exposure = "codemode";
-      };
-      linear = {
-        url = "https://mcp.linear.app/mcp";
-        description = "Search and manage Linear issues, projects, and teams through OAuth";
-        exposure = "codemode";
-      };
-      sonarqube = {
-        url = "https://api.sonarcloud.io/mcp";
-        headers.Authorization = "!printf 'Bearer '; /usr/bin/security find-generic-password -s water-seven.sonarqube -w";
-        description = "Inspect and manage SonarQube Cloud resources";
-        exposure = "codemode";
+        linear = {
+          url = "https://mcp.linear.app/mcp";
+          description = "Search and manage Linear issues, projects, and teams through OAuth";
+          exposure = "codemode";
+        };
+        sonarqube = {
+          url = "https://api.sonarcloud.io/mcp";
+          headers.Authorization =
+            if pkgs.stdenv.isDarwin then
+              "!printf 'Bearer '; /usr/bin/security find-generic-password -s water-seven.sonarqube -w"
+            else
+              "!printf 'Bearer '; ${pkgs.libsecret}/bin/secret-tool lookup service water-seven.sonarqube";
+          description = "Inspect and manage SonarQube Cloud resources";
+          exposure = "codemode";
+        };
       };
     };
   };

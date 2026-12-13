@@ -5,11 +5,17 @@ Water Seven describes one mixed-ownership workstation fleet and the authorities 
 ## Language
 
 **Host**:
-A named machine with explicit hardware facts and feature selections. Host identity does not select an application account or work/personal context.
+A named machine with a platform, hardware facts, and explicit local exceptions. Host identity does not select a software inventory or an application account.
 _Avoid_: Profile, host role
 
+**User**:
+The managed Unix account and its shared applications, tools, integrations, and preferences. The same user environment applies on notebooks and test VMs.
+
+**Platform**:
+NixOS or nix-darwin, responsible for integrating the user environment with the operating system and desktop.
+
 **Feature**:
-A cohesive configuration concern with its platform implementations and colocated checks. Hosts compose features directly.
+A cohesive configuration concern with its platform implementations and colocated checks. Users and platforms compose features.
 _Avoid_: Work/personal profile
 
 **Application context**:

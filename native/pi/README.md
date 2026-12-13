@@ -2,7 +2,7 @@
 
 Pi-specific configuration lives here; shared agent policy, skills, and context live in [`../agents/`](../agents/).
 
-Home Manager deploys `settings.json`, `keybindings.json`, `agents/`, `extensions/`, and `themes/` from this directory into `~/.pi/agent`. It generates the host-selected `mcp.json` from [`modules/features/development/pi.nix`](../../modules/features/development/pi.nix) and deploys the shared global policy as `AGENTS.md`. These resources are declarative and read-only after activation. Change them in Water Seven and rebuild rather than saving persistent changes through Pi's interactive configuration screens.
+Home Manager deploys `settings.json`, `keybindings.json`, `agents/`, `extensions/`, and `themes/` from this directory into `~/.pi/agent`. It generates the shared `mcp.json` from [`modules/features/development/pi.nix`](../../modules/features/development/pi.nix) and deploys the shared global policy as `AGENTS.md`. These resources are declarative and read-only after activation. Change them in Water Seven and rebuild rather than saving persistent changes through Pi's interactive configuration screens.
 
 Pi continues to own mutable runtime state such as authentication, MCP OAuth tokens, sessions, project trust decisions, model metadata, caches, and package downloads.
 
@@ -53,7 +53,7 @@ The footer includes `[personal]` or `[work]` beside Codex models so the active s
 
 Codemode and `tool_search` are enabled together. Built-in tools remain available as ordinary tool calls. MCP servers use `codemode` exposure: discover their tools with `api()` inside codemode and call them from scripts. Filter or aggregate large MCP responses before returning them to the model.
 
-Both `baratie` and `striker` receive the Bettermarks Cloudflare MCP Portal, Browse, and TinyFish. Credential-free test VMs receive no MCP servers. Prefer the portal for work services it manages, including Jira, Confluence, and GitHub. There are no duplicate direct Atlassian or GitHub MCP entries. The company portal is for work data; `gh` remains available for operations outside the portal, subject to the relevant account and authorization.
+Every workstation receives the same MCP definitions, including the Bettermarks Cloudflare MCP Portal, Browse, and TinyFish. Leave test VMs signed out and unpaired; the following authentication instructions are only for authorized sessions. Prefer the portal for work services it manages, including Jira, Confluence, and GitHub. There are no duplicate direct Atlassian or GitHub MCP entries. The company portal is for work data; `gh` remains available for operations outside the portal, subject to the relevant account and authorization.
 
 After activating the configuration, sign in with Pi:
 
@@ -64,7 +64,7 @@ pi mcp list
 
 In the browser, authorize the services you need. If the portal adds a service later, sign out with `pi mcp logout cloudflare-portal` and sign in again. Pi stores OAuth credentials locally, outside Nix.
 
-`baratie` also retains direct Linear, SonarQube, and Kibana Agent Builder connections. The portal's Elastic Cloud listing does not establish that it provides the same Agent Builder tools. For Linear sign-in, run `pi mcp login linear`.
+All workstations also have direct Linear, SonarQube, and Kibana Agent Builder connections. The portal's Elastic Cloud listing does not establish that it provides the same Agent Builder tools. For Linear sign-in, run `pi mcp login linear`.
 
 ### Browser, search, and fetch
 
@@ -84,9 +84,12 @@ Do not run `browse install`, `browse uninstall`, or a global npm installer: Wate
 
 The host checks exercise the deployed Pi SDK and real Browse MCP catalog against isolated runtime directories. TinyFish search/fetch use a loopback fixture; tests verify that other tools cannot be discovered or called, without touching personal browser profiles, using real credentials, or making paid model requests. Both research profiles also run as real background children against a loopback model to verify their MCP tool restrictions and global/project policy inheritance.
 
-### SonarQube token on macOS
+### SonarQube token
 
-SonarQube uses a user token stored in the login Keychain, not Pi's OAuth state or an environment variable. The Nix configuration contains only a command that retrieves it at runtime.
+The Nix configuration contains only a runtime lookup command, not the token.
+On NixOS, Pi uses `secret-tool` to look up the Secret Service entry with
+attribute `service=water-seven.sonarqube` in GNOME Keyring. On macOS, it uses
+the login Keychain:
 
 Create a token at [SonarCloud → Security](https://sonarcloud.io/account/security). In **Keychain Access**, select the **login** keychain and choose **File → New Password Item**:
 

@@ -23,8 +23,8 @@ The initial fleet is:
 |---|---|---|
 | `mini-merry` | `aarch64-linux` NixOS VM hosted on the Mac | Complete test workstation |
 | `mini-sunny` | `aarch64-darwin` macOS VM hosted on the Mac | Disposable Darwin test workstation |
-| `baratie` | `aarch64-darwin` MacBook | Personally owned personal workstation |
-| `striker` | `x86_64-linux` NixOS notebook | Company-owned work workstation |
+| `baratie` | `aarch64-darwin` MacBook | Personally owned workstation |
+| `striker` | `x86_64-linux` NixOS notebook | Company-owned workstation |
 
 The Mac currently reports another hostname (`ghost`), but its declared identity going forward is `baratie`.
 
@@ -91,14 +91,14 @@ Use feature-oriented Nix modules with **Tack** dependency pinning and an ordinar
 - Stable nixpkgs is the default package universe.
 - Home Manager is integrated into NixOS and nix-darwin generations.
 - One Git revision, including Tack's lock, pins all hosts.
-- Each host directly selects reusable features at evaluation time; there is no profile or host-role domain model.
+- Compose the shared user environment, platform integration, and machine-specific settings at evaluation time. Do not select applications through host roles or profiles.
 - Features own their platform implementations and colocated checks. Central code only materializes hosts, collects checks, and handles repository-wide validation.
 - The initial supported systems are `aarch64-darwin`, `aarch64-linux`, and `x86_64-linux`.
 - Individual features may explicitly and locally select a package from nixpkgs-unstable when stable is inadequate.
 - Do not expose a general unstable package namespace throughout the configuration.
 - Allow unfree packages through an explicit allowlist.
 
-Host selections preserve each machine's applications and integrations. Work/personal switching belongs to each application through native accounts, browser profiles, shell hooks, or Git includes. Host identity is neither device ownership nor a credential-security boundary. Shell, editor, terminal, and interaction behavior remain shared where appropriate.
+The managed user selects one software inventory for notebooks and VMs. Differences require a platform limitation, a concrete operational constraint, or explicit policy. Work/personal switching belongs to each application through native accounts, browser profiles, shell hooks, or Git includes. Host identity is neither device ownership nor a credential-security boundary. Shell, editor, terminal, and interaction behavior remain shared where appropriate.
 
 See [the configuration architecture](docs/architecture.md) for the module and check interface.
 
@@ -348,7 +348,7 @@ Shell history uses the same tool/configuration but does not synchronize between 
 
 Mise is installed and activated as a compatibility mechanism for projects that declare it. Its Home Manager-owned global tool table is intentionally empty. Devenv is installed on every workstation, its TUI uses the top-aligned viewport, and its native Bash hook activates project environments after an explicit `devenv allow`. Prefer Nix development shells in projects under personal control. One project owns its toolchain; do not combine Nix, devenv, and mise ownership for the same tools.
 
-Every workstation uses the Nix-owned Earendil Pi release and must not downgrade the version that preceded migration. Pi exposes host-selected first-party MCP servers through codemode and deferred tool search so their schemas do not occupy every model request. `baratie` selects Atlassian, Linear, Kibana, SonarQube, and GitHub MCP; `striker` selects GitHub MCP. Both physical workstations also select Browse and TinyFish MCP, with TinyFish limited to search and fetch tools. Helium's managed extensions include Browse, while browser-profile pairing remains explicit. GitHub uses the existing GitHub CLI login as a local credential broker. OAuth tokens and GitHub CLI credentials remain application-owned mutable state. Test hosts receive no MCP servers or real credentials.
+Every workstation uses the Nix-owned Earendil Pi release and must not downgrade the version that preceded migration. Pi exposes the same MCP definitions through codemode and deferred tool search: Cloudflare Portal, Linear, Kibana, SonarQube, Browse, and TinyFish. TinyFish is limited to search and fetch. Helium's managed extensions include Browse, while browser-profile pairing remains explicit. Credentials and authenticated sessions remain application-owned mutable state; test VMs receive neither by default.
 
 Direnv activation requires `direnv allow` once per checkout. After trust is granted, entering a supported project activates its declared environment automatically. Projects without environment declarations are left alone.
 
@@ -374,9 +374,9 @@ Initial shared GUI baseline:
 - Platform window manager
 - Platform launcher
 
-Chrome is currently selected only by `baratie`.
+All workstations also get Chrome, Obsidian, qBittorrent, VLC, AusweisApp, Blender, LibreOffice, Proton VPN, TablePlus, and Yubico Authenticator. Slack and Steam are available on macOS and x86-64 Linux, not on the ARM Linux VM.
 
-`baratie` additionally retains Affinity, AusweisApp, ChatGPT, Factorio, Hollow Knight: Silksong, LibreOffice, Logi Tune, Microsoft Teams and AutoUpdate, Mos, OrbStack, ProtonVPN, P-touch Editor, ScanSnap Home, Slack, Steam, TablePlus, WhatsApp, Yubico Authenticator, and YubiKey Manager. Steam remains because the selected games depend on it. Logi Tune, Microsoft AutoUpdate, ScanSnap Home and its device state, YubiKey Manager, and Steam game state remain documented mutable installations where declarative ownership is unsuitable or incomplete.
+Darwin also gets Affinity, ChatGPT, Microsoft Teams, Mos, OrbStack, UTM, and WhatsApp. Request P-touch Editor only on a Mac with an App Store login. Logi Tune, Microsoft AutoUpdate, ScanSnap Home and its device state, YubiKey Manager, and Steam game state remain documented mutable installations where declarative ownership is unsuitable or incomplete.
 
 Add other communication, office, media, gaming, and applications deliberately after the foundation exists. The current Mac's installed application list is evidence, not desired state. Follow [the `baratie` application migration checklist](docs/bootstrap/baratie-app-migration.md) for source ownership and removal decisions.
 
@@ -384,7 +384,7 @@ Use dark appearance where supported. Keep native OS widget themes platform-speci
 
 Use Iosevka as the shared terminal/editor monospace font. Native system UI fonts remain platform defaults.
 
-File managers, screenshots, and clipboard behavior remain platform-native initially. Helium's native profiles, groups, history, and application accounts remain application-owned mutable state. Water Seven manages Helium installation, default-handler declarations, user-overridable policy defaults, and mandatory Bitwarden and Dark Reader installation. Helium already ships uBlock Origin as a built-in component. On `baratie`, `helium-primary` and `helium-secondary` target the existing native profile directories while `verify-helium-profiles` verifies their presence; Water Seven does not inspect or mutate their contents. On macOS, extension enforcement uses a user-approved configuration profile, and changing the effective default browser requires separate interactive user approval: Water Seven guides both consent steps and verifies the live policy and LaunchServices handler rather than writing an ineffective `LSHandlers` preference.
+File managers, screenshots, and clipboard behavior remain platform-native initially. Helium's native profiles, groups, history, and application accounts remain application-owned mutable state. Water Seven manages Helium installation, default-handler declarations, user-overridable policy defaults, and mandatory Bitwarden and Dark Reader installation. Helium already ships uBlock Origin as a built-in component. On macOS, `helium-primary` and `helium-secondary` target the existing native profile directories while `verify-helium-profiles` verifies their presence; Water Seven does not inspect or mutate their contents. On macOS, extension enforcement uses a user-approved configuration profile, and changing the effective default browser requires separate interactive user approval: Water Seven guides both consent steps and verifies the live policy and LaunchServices handler rather than writing an ineffective `LSHandlers` preference.
 
 ## Package acquisition
 
@@ -415,7 +415,7 @@ The UX contract does not depend on package source.
 
 ## Accounts and host security
 
-Use the fixed Unix username `jannis` on both notebooks. The macOS account is created manually during Setup Assistant and verified by bootstrap; NixOS creates it declaratively.
+Use the fixed Unix username `jannis` on every workstation. The macOS account is created manually during Setup Assistant and verified by bootstrap; NixOS creates it declaratively.
 
 Declare account existence, groups, shell, home, and privileges. Passwords and disk-unlock credentials remain bootstrap secrets and are independent per machine.
 
@@ -444,7 +444,7 @@ Tailscale is deferred until remote access or VM connectivity becomes a real work
 
 ## Credential security
 
-Water Seven uses separate credential authorities and revocation domains rather than one universal vault. Host feature selections are not security boundaries: a relying party such as GitHub may span personal and work contexts while its individual credentials retain distinct ownership and revocation.
+Water Seven uses separate credential authorities and revocation domains rather than one universal vault. Software inventories are not security boundaries: a relying party such as GitHub may span personal and work contexts while its individual credentials retain distinct ownership and revocation.
 
 The full rationale, platform findings, and rollout sequence are in [Credential and secret security architecture](docs/research/credential-security-architecture.md) and [ADR 0001](docs/adr/0001-separate-credential-authorities.md).
 
@@ -628,14 +628,14 @@ Routine activation is non-destructive and does not repeat these gates.
 - Is convenient and long-lived during development
 - Contains no irreplaceable data and may be deleted at any time
 - Uses LUKS2
-- Receives explicitly scoped real secrets through a host-specific age key
+- Receives no real secrets by default; any future grant must be explicit and host-specific
 - Treats VM snapshots/exports as sensitive
 - Exercises both local and remote installation from a standard ISO
 - Does not make virtual GPU behavior authoritative for `striker`
 
 The VM envelope—CPU, memory, firmware, disk, networking, and hypervisor definition—should become declarative where practical, but that is deferred from the first bootstrapping work. Manual VM creation is acceptable initially.
 
-Test VMs select their features explicitly and receive no application credentials by default.
+Test VMs exercise the same user environment without application credentials or authenticated sessions by default.
 
 ## Activation and rollback
 

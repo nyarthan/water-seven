@@ -7,7 +7,7 @@ Use this checklist only after [the application and service migration](baratie-ap
 After activation, start a new login shell and confirm that Linearis and Pi resolve through the Home Manager generation rather than `~/.npm-packages/bin`:
 
 ```bash
-type -a linear linearis pi
+type -a linear linearis pi bws claude opencode rtk
 linear --version
 linearis --version
 pi --version
@@ -15,9 +15,9 @@ pi --version
 
 Water Seven declares Linearis and Pi on `baratie`. Pi and OpenCode come from the shared unstable Nixpkgs input. Their mutable authentication and user state remain outside the Nix store; in particular, `~/.linearis/token` must not enter public configuration.
 
-## Retire work-only tools from `baratie`
+## Verify shared development tools
 
-BWS, Claude Code, and the other work-only tools belong on `striker`, not `baratie`. OpenCode is declared for both physical hosts. Headroom and TokenTracker are retired from both physical hosts and need no replacement. The owner explicitly waived a `striker` continuity gate for first `baratie` activation and accepted that the old commands stop resolving there. This does not authorize deleting credential or application state; review that state separately under company policy.
+BWS, Claude Code, OpenCode, and RTK are now part of the shared environment. Check the Home Manager replacements locally before removing old executable installations. Headroom and TokenTracker remain retired. This does not authorize deleting credential or application state; review that state separately under company policy.
 
 Do not add `~/.npm-packages/bin` or `~/.local/bin` to the managed `PATH` on either host.
 
@@ -25,14 +25,14 @@ Do not add `~/.npm-packages/bin` or `~/.local/bin` to the managed `PATH` on eith
 
 Once the relevant checks pass:
 
-- Remove the global npm installs of `linearis` and `@earendil-works/pi-coding-agent` from `baratie`; their host-declared replacements are Nix-owned. Preserve `~/.linearis/token`.
-- Remove the global npm install of `@anthropic-ai/claude-code` after its replacement is verified on `striker` and its local use on `baratie` is retired.
+- Remove the global npm installs of `linearis` and `@earendil-works/pi-coding-agent` from `baratie`; their shared replacements are Nix-owned. Preserve `~/.linearis/token`.
+- Remove the global npm install of `@anthropic-ai/claude-code` after verifying the Nix-owned replacement on `baratie`.
 - Remove the global npm install of `opencode-ai` after verifying the Nix-owned OpenCode replacement on `baratie`.
 - Remove the retired global npm install of `tokentracker-cli`; no replacement is required.
 - Remove the rejected global npm installs `ccstatusline` and `eas-cli`.
 - Remove `@opencode-ai/cli` if its legacy `lildax` command is no longer needed.
 - Remove the retired uv tool `headroom-ai`; no replacement is required.
-- Remove the standalone files or links `~/.local/bin/bws`, `~/.local/bin/claude`, and `~/.local/bin/tokensave` after the corresponding work workflow has moved. Remove `~/.local/share/claude/versions` only after confirming it contains executable versions rather than user configuration.
+- Remove the standalone files or links `~/.local/bin/bws`, `~/.local/bin/claude`, and `~/.local/bin/tokensave` after checking the replacements or confirming retirement. Remove `~/.local/share/claude/versions` only after confirming it contains executable versions rather than user configuration.
 - Remove the dangling `~/.local/bin/awslocal` and `~/.local/bin/awslocal.bat` links.
 - Confirm `~/.config/mise/config.toml` is Home Manager-owned and its global `[tools]` table is empty. The old global ACLI and Aube declarations and the Homebrew Repomix and RTK formulae have no continuity requirement and may be removed during activation.
 
@@ -48,10 +48,10 @@ The private Git identity was copied locally from the effective Tendril identity 
 
 ## Atlassian MCP migration
 
-Water Seven replaces the TWG executable and scheduled upkeep job with Atlassian's first-party remote MCP server. After activation, authenticate interactively and verify the connection:
+Water Seven replaces the TWG executable and scheduled upkeep job with the Bettermarks Cloudflare MCP Portal. After activation, authenticate interactively and verify the connection:
 
 ```bash
-pi mcp login atlassian
+pi mcp login cloudflare-portal
 pi mcp list
 ```
 

@@ -10,6 +10,7 @@
       checks = forHosts "pi" (
         {
           name,
+          os,
           home,
           ...
         }:
@@ -20,7 +21,7 @@
           };
           piSettings = home.home.file.".pi/agent/settings.json".source;
           piKeybindings = home.home.file.".pi/agent/keybindings.json".source;
-          piMcp = lib.attrByPath [ ".pi/agent/mcp.json" "source" ] null home.home.file;
+          piMcp = home.home.file.".pi/agent/mcp.json".source;
           piAgents = home.home.file.".pi/agent/agents".source;
           piExtensions = home.home.file.".pi/agent/extensions".source;
           piNodeModules = home.home.file.".pi/agent/node_modules".source;
@@ -40,10 +41,11 @@
           browsePackage = lib.findFirst (
             package: (package.meta.mainProgram or null) == "browse"
           ) null home.home.packages;
-          hasWebTools = builtins.elem name [
-            "baratie"
-            "striker"
-          ];
+          sonarAuthorization =
+            if pkgs.stdenv.isDarwin then
+              "!printf 'Bearer '; /usr/bin/security find-generic-password -s water-seven.sonarqube -w"
+            else
+              "!printf 'Bearer '; ${pkgs.libsecret}/bin/secret-tool lookup service water-seven.sonarqube";
         in
         assert lib.assertMsg (
           pinnedPiDependencyVersions != [ ]
@@ -57,43 +59,30 @@
           piPackage != null && lib.versionAtLeast (piPackage.version or "0") "1.4.0"
         ) "Shared workstations must provide Pi 1.4.0 or newer";
         assert lib.assertMsg (
-          mcpServerNames == (
-            if name == "baratie" then
-              [
-                "browse"
-                "cloudflare-portal"
-                "kibana"
-                "linear"
-                "sonarqube"
-                "tinyfish"
-              ]
-            else if name == "striker" then
-              [
-                "browse"
-                "cloudflare-portal"
-                "tinyfish"
-              ]
-            else
-              [ ]
-          )
-        ) "Pi MCP servers must match explicit host selections without exposing credentials to test hosts";
+          !pkgs.stdenv.isLinux || os.services.gnome.gnome-keyring.enable
+        ) "NixOS must provide Secret Service for the SonarQube token lookup";
         assert lib.assertMsg (
-          (browsePackage != null) == hasWebTools
-          && (
-            !hasWebTools
-            || (
-              mcpServers.browse.command == lib.getExe browsePackage
-              && mcpServers.browse.args == [ "mcp" ]
-              && mcpServers.tinyfish.url == "https://agent.tinyfish.ai/mcp"
-              && !(mcpServers.tinyfish ? headers)
-              &&
-                mcpServers.tinyfish.toolExposure == {
-                  "*" = "hidden";
-                  search = "codemode";
-                  fetch_content = "codemode";
-                }
-            )
-          )
+          mcpServerNames == [
+            "browse"
+            "cloudflare-portal"
+            "kibana"
+            "linear"
+            "sonarqube"
+            "tinyfish"
+          ]
+        ) "Every workstation must declare the same Pi integrations";
+        assert lib.assertMsg (
+          browsePackage != null
+          && mcpServers.browse.command == lib.getExe browsePackage
+          && mcpServers.browse.args == [ "mcp" ]
+          && mcpServers.tinyfish.url == "https://agent.tinyfish.ai/mcp"
+          && !(mcpServers.tinyfish ? headers)
+          &&
+            mcpServers.tinyfish.toolExposure == {
+              "*" = "hidden";
+              search = "codemode";
+              fetch_content = "codemode";
+            }
         ) "Pi web tools must use Nix-managed Browse and only expose TinyFish search and fetch";
         assert lib.assertMsg (lib.all (
           package: lib.getName package != "twg"
@@ -104,8 +93,8 @@
           && home.home.file ? ".pi/agent/agents"
           && home.home.file ? ".pi/agent/extensions"
           && home.home.file ? ".pi/agent/node_modules"
-          && ((home.home.file ? ".pi/agent/mcp.json") == (mcpServerNames != [ ]))
-        ) "Pi must deploy its resources and only declare MCP configuration on opted-in hosts";
+          && home.home.file ? ".pi/agent/mcp.json"
+        ) "Pi must deploy its resources and MCP configuration";
 
         pkgs.runCommand "water-seven-pi-${name}"
           {
@@ -132,12 +121,11 @@
             jq -e '.subagents.agentExcludeDirs == ["~/.agents/skills-bkp"]' ${piSettings} >/dev/null
             diff -r "$source/agents" ${piAgents}
             jq -e '.codemode == {"inlineBudget": 1500, "mode": "on"}' ${piSettings} >/dev/null
-            ${lib.optionalString (piMcp != null) ''
-              jq -e '.mcpServers | type == "object" and length > 0' ${piMcp} >/dev/null
-              jq -e '[.mcpServers[].exposure] | all(. == "codemode")' ${piMcp} >/dev/null
-              jq -e '.mcpServers."cloudflare-portal" | .url == "https://mcp-portal.bettermarks.com/mcp" and ((has("headers") or has("auth") or has("oauth")) | not)' ${piMcp} >/dev/null
-              jq -e --arg authorization "!printf 'Bearer '; /usr/bin/security find-generic-password -s water-seven.sonarqube -w" '.mcpServers.sonarqube? | if . == null then true else .headers.Authorization == $authorization and (has("oauth") | not) end' ${piMcp} >/dev/null
-            ''}
+            jq -e '.mcpServers | type == "object" and length > 0' ${piMcp} >/dev/null
+            jq -e '[.mcpServers[].exposure] | all(. == "codemode")' ${piMcp} >/dev/null
+            jq -e '.mcpServers."cloudflare-portal" | .url == "https://mcp-portal.bettermarks.com/mcp" and ((has("headers") or has("auth") or has("oauth")) | not)' ${piMcp} >/dev/null
+            jq -e --arg authorization ${lib.escapeShellArg sonarAuthorization} '.mcpServers.sonarqube | .headers == {Authorization: $authorization} and (has("oauth") | not)' ${piMcp} >/dev/null
+            jq -e '[.mcpServers | del(.sonarqube) | .[]] | all((has("headers") or has("auth") or (.oauth? | has("clientSecret"))) | not)' ${piMcp} >/dev/null
             grep -F 'from "effect"' ${piExtensions}/ask-user-question.ts
             grep -F 'pi.registerProvider(createCodexProvider("work", providerOptions))' ${piExtensions}/codex-accounts.ts
             test -f ${piNodeModules}/effect/package.json
@@ -153,15 +141,13 @@
             PI_TEST_CODEX_EXTENSION=${piExtensions}/codex-accounts.ts \
             PI_TEST_SUBAGENT_CHILD_SESSION=${piNodeModules}/pi-subagents/src/runs/shared/child-session.ts \
               node --test ${./pi-codex-child.test.mjs}
-            ${lib.optionalString hasWebTools ''
-              PI_TEST_SDK_MODULE=${piPackage}/lib/node_modules/pi-monorepo/dist/index.js \
-              PI_TEST_MCP_CONFIG=${piMcp} \
-              PI_TEST_SETTINGS=${piSettings} \
-              PI_TEST_AGENTS_DIR=${piAgents} \
-              PI_TEST_SUBAGENTS_EXTENSION=${piNodeModules}/pi-subagents/index.ts \
-                node --test ${./pi-web.test.mjs} ${./pi-research-agents.test.mjs}
-              test "$(${lib.getExe browsePackage} --version)" = "${browsePackage.version}"
-            ''}
+            PI_TEST_SDK_MODULE=${piPackage}/lib/node_modules/pi-monorepo/dist/index.js \
+            PI_TEST_MCP_CONFIG=${piMcp} \
+            PI_TEST_SETTINGS=${piSettings} \
+            PI_TEST_AGENTS_DIR=${piAgents} \
+            PI_TEST_SUBAGENTS_EXTENSION=${piNodeModules}/pi-subagents/index.ts \
+              node --test ${./pi-web.test.mjs} ${./pi-research-agents.test.mjs}
+            test "$(${lib.getExe browsePackage} --version)" = "${browsePackage.version}"
             export HOME="$TMPDIR/home"
             export XDG_CONFIG_HOME="$HOME/.config"
             mkdir -p "$HOME/.pi/agent/prompts" "$HOME/.agents"

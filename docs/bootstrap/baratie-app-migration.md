@@ -19,6 +19,7 @@ Never use Homebrew `zap` cleanup or an application-cleaner tool during migration
 - WhatsApp from the localized unstable package set
 - AeroSpace
 - Linearis commands
+- Obsidian, qBittorrent, and VLC
 
 Ghostty remains the one explicitly trusted Homebrew cask allowed to bypass quarantine.
 
@@ -69,7 +70,6 @@ Retire these only through the staged procedure below:
 - WezTerm
 - Zen
 - Claude Code URL Handler
-- Obsidian, qBittorrent, and VLC from the old personal-host installation; these are now selected only by `striker`
 
 Bitwarden, Slack, and WhatsApp currently have MAS copies. Google Chrome, ProtonVPN, OrbStack, and several cask-selected applications currently have vendor/manual copies. Remove those old application bundles only after the selected replacement opens successfully and mutable state is still available.
 
@@ -217,7 +217,7 @@ for app in \
   'Affinity' 'AusweisApp' 'Bitwarden' 'ChatGPT' 'Google Chrome' \
   'Helium' 'LibreOffice' 'Logi Tune' \
   'Microsoft Teams' 'Mos' 'OrbStack' 'P-touch Editor' 'ProtonVPN' \
-  'Raycast' 'ScanSnapHomeMain' 'Slack' 'Steam' \
+  'Obsidian' 'qBittorrent' 'Raycast' 'ScanSnapHomeMain' 'Slack' 'Steam' 'VLC' \
   'TablePlus' 'UTM' 'WhatsApp' 'Yubico Authenticator' \
   'YubiKey Manager'; do
   open -Ra "$app" || printf 'missing: %s\n' "$app"

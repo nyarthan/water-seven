@@ -9,6 +9,9 @@ let
     "orbstack"
     "raycast"
     "slack"
+    "steam"
+    "steam-unwrapped"
+    "tableplus"
   ];
 
   packagePolicy = {

@@ -15,8 +15,10 @@ Manager own the workstation configuration inside the guest.
 7. Install all pending macOS updates, power off the VM, and duplicate or
    archive it as a clean recovery point.
 
-Do not sign into personal cloud or password-manager accounts merely to validate
-the workstation configuration.
+This VM uses the shared Darwin environment without App Store requests.
+Leave cloud accounts, password managers, MCP servers, and browser pairing
+signed out or unconfigured. Skip instructions specific to migrating existing
+vendor installations.
 
 ## Security and developer prerequisites
 
@@ -80,7 +82,7 @@ git -C ~/Projects/water-seven status --short --branch
 
 All three names must be `mini-sunny`, and the checkout must be clean. Then:
 
-1. Grant the requested Accessibility permissions to AeroSpace and Raycast.
+1. Grant the requested Accessibility permissions to AeroSpace, Raycast, and Mos.
 2. Open Helium, choose **Set as default browser**, and approve the macOS prompt.
    LaunchServices ignores defaults-only handler declarations, and macOS does not
    permit this consent to be bypassed. Verify the effective handler:
@@ -98,6 +100,9 @@ All three names must be `mini-sunny`, and the checkout must be clean. Then:
    ```console
    verify-helium-policy
    ```
+
+   Also install `/etc/water-seven/profiles/slack-disable-auto-update.mobileconfig`
+   and run `verify-slack-update-policy`. No Slack login is required.
 
 4. Confirm AeroSpace starts and exercise the shared focus, movement, workspace,
    floating, maximize, and launcher bindings.
