@@ -4,10 +4,16 @@ let
 in
 {
   modules.home =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       checkout = "${config.home.homeDirectory}/${projectsDirectory}/water-seven";
       unstable = import inputs.nixpkgs-unstable { inherit (pkgs.stdenv.hostPlatform) system; };
+      miseDarwin = pkgs.callPackage ../../../packages/mise-darwin.nix { };
     in
     {
       home = {
@@ -54,7 +60,15 @@ in
         mise = {
           enable = true;
           enableBashIntegration = false;
-          package = unstable.mise;
+          # Older Nixpkgs builds use Secure Transport on macOS, which cannot
+          # reach Sigstore's TLS 1.3 endpoint. Drop this pin once Nixpkgs catches up.
+          package =
+            if
+              pkgs.stdenv.hostPlatform.isDarwin && lib.versionOlder unstable.mise.version miseDarwin.version
+            then
+              miseDarwin
+            else
+              unstable.mise;
         };
         starship = {
           enable = true;
