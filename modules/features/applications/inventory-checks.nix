@@ -21,6 +21,8 @@
     assert lib.assertMsg (
       hasAll homePackages [
         "bitwarden-cli"
+        "rbw"
+        "pinentry-curses"
         "obsidian"
         "qbittorrent"
         (if pkgs.stdenv.isDarwin then pkgs.vlc-bin.pname else "vlc")
@@ -47,6 +49,9 @@
     ) "NixOS must provide the shared applications where the architecture supports them";
     pkgs.runCommand "water-seven-baseline-applications-${name}" { } ''
       test -x ${home.home.path}/bin/bw
+      test -x ${home.home.path}/bin/rbw
+      test -x ${home.home.path}/bin/rbw-agent
+      test -x ${home.home.path}/bin/pinentry
       touch "$out"
     ''
   );

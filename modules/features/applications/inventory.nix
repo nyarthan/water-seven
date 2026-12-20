@@ -14,6 +14,8 @@
     home = { pkgs, ... }: {
       home.packages = with pkgs; [
         bitwarden-cli
+        rbw
+        pinentry-curses # rbw-agent prompts through pinentry.
         obsidian
         qbittorrent
         (if stdenv.isDarwin then vlc-bin else vlc)
