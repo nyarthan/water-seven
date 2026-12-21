@@ -57,6 +57,7 @@
               force = true;
             };
             ".pi/agent/prompts/review.md".source = ../../../native/pi/prompts/review.md;
+            ".pi/agent/prompts/update-pr.md".source = ../../../native/pi/prompts/update-pr.md;
             ".pi/agent/themes" = {
               source = "${piResources}/themes";
               force = true;

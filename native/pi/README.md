@@ -12,6 +12,12 @@ Pi continues to own mutable runtime state such as authentication, MCP OAuth toke
 
 Water Seven’s `reviewer` replaces the bundled agent of the same name. It uses Bash and Pi’s file tools for read-only inspection, with codemode to batch reads and filter output. This does not grant MCP tools or nested delegation. Read-only is a task instruction, not a sandbox. Review evidence comes from local Git. A clean checkout at the exact head is reused; otherwise, Pi asks for any missing permission to fetch or prepare a temporary detached worktree without switching the user’s checkout. GitHub supplies PR metadata, not reviewed source. If the pinned revisions cannot be checked out, report incomplete coverage.
 
+## Update a PR
+
+`/update-pr` rebases your current branch’s open PR onto the latest `origin/main`. If the PR belongs to a linear stack, it rebases the entire stack bottom-up instead. Select a different PR with a number (`/update-pr #123`), URL or branch. The [command](prompts/update-pr.md) invokes the [update-pr skill](../agents/skills/update-pr/SKILL.md) explicitly.
+
+**This rewrites history and pushes without a confirmation step.** It resolves conflicts, commits necessary adaptations and verifies each PR’s original goal before pushing changed heads with explicit leases, atomically for multiple heads. Branching stacks aren't supported. Use `--only` to rebase just the selected PR onto its immediate base, or `--no-push` to keep all changes local. The options combine: `/update-pr #123 --only --no-push`.
+
 ## Rex
 
 The `rex-context` extension adapts Rex's session-start hook for Pi. When `REX_BLOCK` is set, it runs the installed Rex CLI once per session and adds its terminal context to a dedicated system-prompt section. Automatic session naming remains disabled; the shared `rex` skill supplies the full command guide on demand.

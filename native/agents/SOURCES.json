@@ -90,6 +90,9 @@
         },
         {
           "name": "rust-imports"
+        },
+        {
+          "name": "update-pr"
         }
       ]
     }

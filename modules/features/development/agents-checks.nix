@@ -29,6 +29,7 @@
       }
       ''
         ruby "$source/scripts/check-skills.rb" ${agentSkills}
+        grep -Fx 'disable-model-invocation: true' ${agentSkills}/update-pr/SKILL.md
         test ! -e ${agentSkills}/workmux
         test ! -e ${agentSkills}/worktree-orchestration
         grep -F 'rex __internal skill --feature-session-naming=false' ${agentSkills}/rex/SKILL.md

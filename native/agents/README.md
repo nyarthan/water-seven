@@ -39,6 +39,7 @@ Delivery and coordination:
 
 - `branch-integration`
 - `pull-request-publication`
+- [`update-pr`](skills/update-pr/SKILL.md) (explicit invocation; rebases, adapts, commits, verifies and pushes your PR and its linear stack (if any) with leases unless `--no-push`)
 - `session-handoff`
 - `rex`
 
