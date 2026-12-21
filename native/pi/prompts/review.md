@@ -1,5 +1,5 @@
 ---
-description: Review a code change after confirming its scope
+description: Review a code change against its baseline and report local reproduction evidence
 argument-hint: "[target and review preferences]"
 ---
 

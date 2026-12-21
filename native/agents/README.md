@@ -46,7 +46,7 @@ Agent system:
 
 - `agent-guidance`
 
-The `review` skill confirms scope, builds a shared handoff, and coordinates review and verification before reporting findings in chat. The current evaluation and task-routing research is recorded in [`docs/research/agent-configuration-evaluation-and-routing.md`](../../docs/research/agent-configuration-evaluation-and-routing.md).
+The `review` skill resolves open questions, builds a shared handoff, and coordinates review and verification before reporting findings in chat. The current evaluation and task-routing research is recorded in [`docs/research/agent-configuration-evaluation-and-routing.md`](../../docs/research/agent-configuration-evaluation-and-routing.md).
 
 ### Rex integration
 
