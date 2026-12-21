@@ -47,7 +47,7 @@ Pi selects the work provider anywhere below `~/Projects/bettermarks` and the per
 - `/codex-account` during a session (or `/codex-account personal|work|auto`), or
 - `pi --codex-account ask|personal|work|auto` at startup.
 
-The footer includes `[personal]` or `[work]` beside Codex models so the active subscription is visible. GPT‑6.2 Sol remains the default; GPT‑6.3 Astra is available on both accounts from Pi’s bundled catalog.
+The footer includes `[personal]` or `[work]` beside Codex models so the active subscription is visible. GPT‑6.3 Astra is the default on both accounts. GPT‑6.2 Sol remains available.
 
 ## Codemode and MCP
 

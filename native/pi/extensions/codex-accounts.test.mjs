@@ -25,8 +25,8 @@ test("similarly named and unrelated directories use the personal account", () =>
   assert.equal(codexAccountForCwd(`${home}/Projects/water-seven`, home), "personal");
 });
 
-test("account switching defaults to the balanced current model", () => {
-  assert.equal(DEFAULT_CODEX_MODEL, "gpt-6.2-sol");
+test("account switching defaults to Astra", () => {
+  assert.equal(DEFAULT_CODEX_MODEL, "gpt-6.3-astra");
 });
 
 test("fast mode requests priority processing without changing standard requests", () => {

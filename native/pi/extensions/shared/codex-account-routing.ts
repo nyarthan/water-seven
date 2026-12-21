@@ -4,7 +4,7 @@ import type { OpenAICodexResponsesOptions } from "@earendil-works/pi-ai";
 
 export const PERSONAL_CODEX_PROVIDER = "openai-codex";
 export const WORK_CODEX_PROVIDER = "openai-codex-work";
-export const DEFAULT_CODEX_MODEL = "gpt-6.2-sol";
+export const DEFAULT_CODEX_MODEL = "gpt-6.3-astra";
 
 export type CodexAccount = "personal" | "work";
 
