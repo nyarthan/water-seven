@@ -16,7 +16,7 @@ Water Seven’s `reviewer` replaces the bundled agent of the same name. It uses 
 
 `/update-pr` rebases your current branch’s open PR onto the latest `origin/main`. If the PR belongs to a linear stack, it rebases the entire stack bottom-up instead. Select a different PR with a number (`/update-pr #123`), URL or branch. The [command](prompts/update-pr.md) invokes the [update-pr skill](../agents/skills/update-pr/SKILL.md) explicitly.
 
-**This rewrites history and pushes without a confirmation step.** It resolves conflicts, commits necessary adaptations and verifies each PR’s original goal before pushing changed heads with explicit leases, atomically for multiple heads. Branching stacks aren't supported. Use `--only` to rebase just the selected PR onto its immediate base, or `--no-push` to keep all changes local. The options combine: `/update-pr #123 --only --no-push`.
+**This can rewrite history, push and edit PR titles and descriptions without a confirmation step.** It resolves conflicts, commits necessary adaptations and verifies each PR’s original goal before pushing changed heads with explicit leases, atomically for multiple heads. It corrects stale titles and descriptions against each PR’s verified changes, even when no push is needed. Branching stacks aren't supported. Use `--only` to rebase just the selected PR onto its immediate base, or `--no-push` to keep all changes local and preview PR text edits. The options combine: `/update-pr #123 --only --no-push`.
 
 ## Rex
 
