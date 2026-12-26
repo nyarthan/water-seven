@@ -23,13 +23,15 @@ _: {
         force = true;
       };
 
-      # Merge at activation: the rest of Claude's settings are private, mutable user state.
-      home.activation.ensureClaudeRetention = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        run ${pkgs.python3}/bin/python3 ${./claude-retention.py}
-      '';
+      home.activation = {
+        # Merge at activation: the rest of Claude's settings are private, mutable user state.
+        ensureClaudeRetention = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          run ${pkgs.python3}/bin/python3 ${./claude-retention.py}
+        '';
 
-      home.activation.removeLegacySkillInstallerState = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        rm -f ${lib.escapeShellArg "${config.home.homeDirectory}/.agents/.skill-lock.json"}
-      '';
+        removeLegacySkillInstallerState = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          rm -f ${lib.escapeShellArg "${config.home.homeDirectory}/.agents/.skill-lock.json"}
+        '';
+      };
     };
 }
