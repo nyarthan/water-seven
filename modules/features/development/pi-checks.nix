@@ -132,8 +132,11 @@
         test -f ${piNodeModules}/@ff-labs/pi-fff/src/index.ts
         jq -e '.pi.extensions == ["./index.ts"]' ${piNodeModules}/pi-subagents/package.json >/dev/null
         test -f ${piNodeModules}/pi-subagents/index.ts
-        jq -e '. == {inlineToolDisplay: "summary", fleetView: true, fleetViewPlacement: "belowEditor", asyncWidget: true, asyncWidgetCollapsed: false, asyncWidgetLayout: "rows", programStatus: false}' ${piExtensions}/subagent/config.json >/dev/null
+        jq -e '. == {artifactConfig: {cleanupDays: 185}, inlineToolDisplay: "summary", fleetView: true, fleetViewPlacement: "belowEditor", asyncWidget: true, asyncWidgetCollapsed: false, asyncWidgetLayout: "rows", programStatus: false}' ${piExtensions}/subagent/config.json >/dev/null
 
+        retention=${piNodeModules}/pi-subagents/src/runs/background/async-retention.ts
+        grep -Fx 'const ASYNC_RETENTION_DAYS = 185;' "$retention"
+        grep -Fx 'export const RESUMABLE_RETENTION_DAYS = 185;' "$retention"
         test ! -e ${piExtensions}/workmux-status.ts
         node --test "${piExtensions}/codex-accounts.test.mjs"
         PI_TEST_SDK_MODULE=${piPackage}/lib/node_modules/pi-monorepo/dist/index.js \

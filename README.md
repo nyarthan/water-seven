@@ -79,6 +79,13 @@ Pi-specific settings, extensions, and themes live under [`native/pi/`](native/pi
 Home Manager deploys both collections while leaving credentials, sessions,
 trust decisions, and caches under their runtime owners.
 
+Local conversation history should survive at least six calendar months. On
+activation, Home Manager raises Claude Code’s `cleanupPeriodDays` to at least
+185 without replacing unrelated user settings. Pi’s subagent artifacts, fork
+copies, and background run records use the same 185-day window. Ordinary Pi
+and OpenCode sessions have no configured age limit. This does not back up
+sessions, change provider retention, or enable logging for ephemeral runs.
+
 ## Development
 
 ```console

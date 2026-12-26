@@ -1,4 +1,5 @@
 {
+  "artifactConfig": { "cleanupDays": 185 },
   "inlineToolDisplay": "summary",
   "fleetView": true,
   "fleetViewPlacement": "belowEditor",

@@ -7,6 +7,10 @@
   nodejs_24,
   oxfmt,
 }:
+let
+  subagentConfig = builtins.fromJSON (builtins.readFile ../native/pi/extensions/subagent/config.json);
+  retentionDays = toString subagentConfig.artifactConfig.cleanupDays;
+in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "water-seven-pi-resources";
   version = "1";
@@ -52,6 +56,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     runHook preInstall
     mkdir -p "$out"
     cp -R agents extensions themes node_modules package.json "$out/"
+    # pi-subagents ignores artifactConfig for background run records and results.
+    # Fail on upstream changes so we can recheck both cleanup paths on upgrade.
+    substituteInPlace "$out/node_modules/pi-subagents/src/runs/background/async-retention.ts" \
+      --replace-fail 'const ASYNC_RETENTION_DAYS = 30;' 'const ASYNC_RETENTION_DAYS = ${retentionDays};' \
+      --replace-fail 'const RESUMABLE_RETENTION_DAYS = 90;' 'const RESUMABLE_RETENTION_DAYS = ${retentionDays};'
     runHook postInstall
   '';
 })

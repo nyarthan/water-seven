@@ -24,7 +24,10 @@
     ) "Agent harnesses must share the policy and skills";
     pkgs.runCommand "water-seven-agents-${name}"
       {
-        nativeBuildInputs = [ pkgs.ruby ];
+        nativeBuildInputs = [
+          pkgs.ruby
+          pkgs.jq
+        ];
         inherit source;
       }
       ''
@@ -38,6 +41,28 @@
         grep -F 'When in doubt, ask for permission' ${piAgentPolicy}
         grep -F 'Never fabricate results' ${piAgentPolicy}
         ! grep -F 'RTK' ${piAgentPolicy}
+
+        export HOME="$TMPDIR/home"
+        mkdir -p "$HOME"
+        settings="$HOME/.claude/settings.json"
+        run() { "$@"; }
+        activate() {
+          ${home.home.activation.ensureClaudeRetention.data}
+        }
+        activate
+        jq -e '. == {cleanupPeriodDays: 185}' "$settings"
+        echo '{"cleanupPeriodDays": 10, "other": {"keep": true}}' > "$settings"
+        activate
+        jq -e '. == {cleanupPeriodDays: 185, other: {keep: true}}' "$settings"
+        echo '{"cleanupPeriodDays":365}' > "$settings"
+        activate
+        grep -Fx '{"cleanupPeriodDays":365}' "$settings"
+        echo '{"other":1}' > "$settings"
+        activate
+        jq -e '. == {cleanupPeriodDays: 185, other: 1}' "$settings"
+        echo 'invalid' > "$settings"
+        if activate 2>/dev/null; then exit 1; fi
+        grep -Fx invalid "$settings"
 
         touch "$out"
       ''
