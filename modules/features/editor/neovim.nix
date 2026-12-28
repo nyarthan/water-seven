@@ -13,6 +13,8 @@ in
         cp -R ${../../../native/nvim}/. "$out/"
       '';
 
+      blood = pkgs.callPackage ../../../packages/blood.nix { };
+
       # nixpkgs builds sqls without FTS5, so its SQLite driver cannot open
       # tables created with `USING fts5` and drops the whole connection.
       sqls-fts5 = pkgs.sqls.overrideAttrs (previous: {
@@ -40,6 +42,10 @@ in
         '';
 
         plugins = with pkgs.vimPlugins; [
+          {
+            inherit (blood) plugin;
+            optional = false;
+          }
           {
             plugin = conform-nvim;
             optional = false;
@@ -79,6 +85,7 @@ in
         ];
 
         extraPackages = with pkgs; [
+          blood.lsp
           deno
           fd
           lua-language-server

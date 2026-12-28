@@ -163,6 +163,12 @@ require("mini.surround").setup {
 vim.api.nvim_create_autocmd("FileType", {
   callback = function(args)
     if not pcall(vim.treesitter.start, args.buf) then return end
+    if vim.bo[args.buf].filetype == "blood" then
+      vim.wo[0][0].foldmethod = "expr"
+      vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+      vim.wo[0][0].foldlevel = 99
+      return -- Blood ships its own indentexpr.
+    end
     local ok, ts = pcall(require, "nvim-treesitter")
     if ok and type(ts.indentexpr) == "function" then
       vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"

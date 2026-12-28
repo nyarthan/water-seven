@@ -42,6 +42,14 @@ vim.lsp.config("sqls", {
   },
 })
 
+vim.lsp.config("blood", {
+  cmd = { "blood-lsp" },
+  filetypes = { "blood" },
+  root_markers = { "workspace.blood", "package.blood", ".git" },
+  workspace_required = true,
+})
+
+vim.lsp.enable "blood"
 vim.lsp.enable "eslint"
 vim.lsp.enable "jsonls"
 vim.lsp.enable "lua_ls"
